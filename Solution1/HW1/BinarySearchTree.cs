@@ -8,7 +8,7 @@ public class BinarySearchTree
     // insert a value into the BST, guaranteeing no duplicates
     public void Insert(int value)
     {
-        InsertRecursive(root, value);
+        root = InsertRecursive(root, value);
     }
 
     // recursive helper method to find the spot to insert a new node with given value
@@ -30,18 +30,32 @@ public class BinarySearchTree
         // do nothing if value == nod.Val, since we ignore duplicates
         return node;
     }
+    
+    // Prints the tree in order
+    public void Print()
+    {
+        PrintRecursive(root);
+    }
 
+    // recursive helper method to recursively print the tree inorder (sorted)
+    private static void PrintRecursive(BinarySearchTreeNode? node)
+    {
+        if (node == null)
+        {
+            return;
+        }
+        // need to print inorder to get the sorted list
+        PrintRecursive(node.Left);
+        Console.Write(node.Val + " ");
+        PrintRecursive(node.Right);
+    }
+    
     // Prints all the statistics about the BST
     public void PrintStatistics()
     {
         
     }
 
-    // Prints the tree in order
-    public void Print()
-    {
-        
-    }
 
     // gets the number of nodes in the tree
     private int NumNodes()
