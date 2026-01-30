@@ -25,5 +25,33 @@ namespace HW1
             tree.PrintStatistics();
             Console.WriteLine("Done");
         }
+
+        // testing helper method
+        // we are assuming the input from the user is valid, 0-100 and not empty
+        private static void Testing()
+        {
+            BinarySearchTree tree = new BinarySearchTree();
+            tree.Insert(10);
+            tree.Insert(10); // test duplicate
+            tree.Print(); // expect only one node
+            tree.PrintStatistics(); // expect only one node, one level
+            tree.Insert(5); // testing insert left
+            tree.Print();
+            tree.Insert(15); // testing insert right
+            tree.Print();
+            tree.Insert(15);
+            tree.Print(); // testing duplicate in child
+            BinarySearchTree tree2 = new BinarySearchTree();
+            tree2.Insert(60);
+            tree2.Insert(60);
+            tree2.Insert(50);
+            tree2.Insert(40);
+            tree2.Insert(30);
+            tree2.Insert(30);
+            tree2.Insert(20);
+            tree2.Print(); // expect 20, 30, 40, 50, 60
+            tree2.PrintStatistics(); // expect 5 nodes and levels
+
+        }
     }
 }
