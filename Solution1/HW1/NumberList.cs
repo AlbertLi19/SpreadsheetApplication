@@ -22,6 +22,8 @@ namespace HW1
                 tree.Insert(i);
             }
             tree.Print();
+            tree.PrintStatistics();
+            Console.WriteLine("Done");
         }
     }
 }
