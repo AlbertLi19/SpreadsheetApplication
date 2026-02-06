@@ -1,12 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
+﻿// <copyright file="MainWindowViewModel.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace DistinctIntegerCount.ViewModels;
 
+using System;
+using System.Collections.Generic;
+
+/// <summary>
+/// Main Window View
+/// </summary>
 public partial class MainWindowViewModel : ViewModelBase
 {
     /// <summary>
-    /// 
+    /// Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
+    /// Prints statistics.
     /// </summary>
     public MainWindowViewModel()
     {
@@ -19,13 +27,13 @@ public partial class MainWindowViewModel : ViewModelBase
     /// <returns></returns>
     public string RunDistinctIntegers()
     {
-        return "";
+        return "asdf";
     }
 
     /// <summary>
-    /// Gets a list of 10000 ints between 1 and 20000, inclusive
+    /// Gets a list of 10000 ints between 1 and 20000, inclusive.
     /// </summary>
-    /// <returns>Returns list of random ints</returns>
+    /// <returns>Returns list of random ints.</returns>
     public static List<int> GetRandInts()
     {
         List<int> list = new List<int>();
@@ -61,7 +69,7 @@ public partial class MainWindowViewModel : ViewModelBase
     /// </summary>
     /// <param name="list"></param>
     /// <returns>Returns distinct ints in list</returns>
-    /// <exception cref="NullReferenceException">Exception if list is null</exception>
+    /// <exception cref="NullReferenceException">Exception if list is null.</exception>
     public static int DistinctIntStaticStorage(List<int> list)
     {
         int distinct = list.Count;
@@ -81,19 +89,29 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// 
+    /// Counts every value in list, 
     /// </summary>
     /// <param name="list"></param>
     /// <returns></returns>
     public static int DistinctIntSorted(List<int> list)
     {
-        return 0;
+        list.Sort();
+        var distinct = list.Count;
+        for (var i = 0; i < list.Count - 1; i++)
+        {
+            // Every element that has a dupe to its left has already
+            // been counted.
+            if (list[i] == list[i + 1])
+            {
+                distinct--;
+            }
+        }
+
+        return distinct;
     }
-    
+
     /// <summary>
-    /// 
+    /// Gets or sets
     /// </summary>
     public string Greeting { get; set; }
-        
-       
 }
