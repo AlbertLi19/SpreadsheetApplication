@@ -9,9 +9,9 @@ using System.Collections.Generic;
 using System.Text;
 
 /// <summary>
-/// Main Window View
+/// Main Window View.
 /// </summary>
-public partial class MainWindowViewModel : ViewModelBase
+public class MainWindowViewModel : ViewModelBase
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
@@ -23,15 +23,27 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// 
+    /// Gets or sets.
     /// </summary>
-    /// <returns></returns>
+    public static string? Greeting { get; set; }
+
+    /// <summary>
+    /// Returns string to be displayed.
+    /// </summary>
+    /// <returns>String of method results.</returns>
     public static string RunDistinctIntegers()
     {
         StringBuilder result = new StringBuilder("1. HashSet method: ");
         var list = GetRandInts();
         result.Append(DistinctIntHash(list));
         result.Append(" unique numbers.\n");
+        result.Append("We first need to insert every single element into the hash set, ");
+        result.Append("which takes n times. \nInsertion into a hash set is O(1) time, since ");
+        result.Append("hash sets automatically handle duplicate checks. \nn * 1 = n, so the time ");
+        result.Append("complexity of transferring the list to the hashset is O(N). \nThe hash set ");
+        result.Append("also has a counter of the number of distinct elements in the list, so ");
+        result.Append("getting the size takes constant time, \nO(1) + O(N) = O(N), and the size ");
+        result.Append("of the hash set is the number of distinct elements in the list, so O(N).\n");
         result.Append("2. O(1) storage method: ");
         result.Append(DistinctIntStaticStorage(list));
         result.Append(" unique numbers.\n");
@@ -59,27 +71,28 @@ public partial class MainWindowViewModel : ViewModelBase
 
     /// <summary>
     /// Gets number of distinct ints in a list by
-    /// putting them into a hash set
+    /// putting them into a hash set.
     /// </summary>
-    /// <param name="list"></param>
-    /// <returns>Num of distinct ints</returns>
-    /// <exception cref="NullReferenceException">Thrown if list is null</exception>
+    /// <param name="list">List of random integers.</param>
+    /// <returns>Num of distinct ints.</returns>
+    /// <exception cref="NullReferenceException">Thrown if list is null.</exception>
     public static int DistinctIntHash(List<int> list)
     {
-        HashSet<int> hashSet = new HashSet<int>();
-        foreach (int i in list)
+        var hashSet = new HashSet<int>();
+        foreach (var i in list)
         {
             hashSet.Add(i);
         }
+
         return hashSet.Count;
     }
 
     /// <summary>
     /// Count every value in list, then check every value
-    /// to see if it has already been counted to the left
+    /// to see if it has already been counted to the left.
     /// </summary>
-    /// <param name="list"></param>
-    /// <returns>Returns distinct ints in list</returns>
+    /// <param name="list">List of random ints.</param>
+    /// <returns>Returns distinct ints in list.</returns>
     /// <exception cref="NullReferenceException">Exception if list is null.</exception>
     public static int DistinctIntStaticStorage(List<int> list)
     {
@@ -100,10 +113,11 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Counts every value in list, 
+    /// Counts every value in list, then removes the ones
+    /// that have a dupe to its left.
     /// </summary>
-    /// <param name="list"></param>
-    /// <returns></returns>
+    /// <param name="list">List of random ints.</param>
+    /// <returns>Number of random ints.</returns>
     public static int DistinctIntSorted(List<int> list)
     {
         list.Sort();
@@ -120,9 +134,4 @@ public partial class MainWindowViewModel : ViewModelBase
 
         return distinct;
     }
-
-    /// <summary>
-    /// Gets or sets
-    /// </summary>
-    public static string Greeting { get; set; }
 }
