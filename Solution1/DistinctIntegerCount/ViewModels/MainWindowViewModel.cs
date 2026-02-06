@@ -6,6 +6,7 @@ namespace DistinctIntegerCount.ViewModels;
 
 using System;
 using System.Collections.Generic;
+using System.Text;
 
 /// <summary>
 /// Main Window View
@@ -25,9 +26,19 @@ public partial class MainWindowViewModel : ViewModelBase
     /// 
     /// </summary>
     /// <returns></returns>
-    public string RunDistinctIntegers()
+    public static string RunDistinctIntegers()
     {
-        return "asdf";
+        StringBuilder result = new StringBuilder("1. HashSet method: ");
+        var list = GetRandInts();
+        result.Append(DistinctIntHash(list));
+        result.Append(" unique numbers.\n");
+        result.Append("2. O(1) storage method: ");
+        result.Append(DistinctIntStaticStorage(list));
+        result.Append(" unique numbers.\n");
+        result.Append("3. Sorted method: ");
+        result.Append(DistinctIntSorted(list));
+        result.Append(" unique numbers.\n");
+        return result.ToString();
     }
 
     /// <summary>
@@ -113,5 +124,5 @@ public partial class MainWindowViewModel : ViewModelBase
     /// <summary>
     /// Gets or sets
     /// </summary>
-    public string Greeting { get; set; }
+    public static string Greeting { get; set; }
 }
