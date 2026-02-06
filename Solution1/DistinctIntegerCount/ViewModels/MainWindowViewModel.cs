@@ -28,12 +28,84 @@ public class MainWindowViewModel : ViewModelBase
     public static string? Greeting { get; set; }
 
     /// <summary>
+    /// Gets number of distinct ints in a list by
+    /// putting them into a hash set.
+    /// Can be private, only public for testing.
+    /// </summary>
+    /// <param name="list">List of random integers.</param>
+    /// <returns>Num of distinct ints.</returns>
+    /// <exception cref="NullReferenceException">Thrown if list is null.</exception>
+    public static int DistinctIntHash(List<int> list)
+    {
+        var hashSet = new HashSet<int>();
+        foreach (var i in list)
+        {
+            hashSet.Add(i);
+        }
+
+        return hashSet.Count;
+    }
+
+    /// <summary>
+    /// Count every value in list, then check every value
+    /// to see if it has already been counted to the left.
+    /// Can be private, only public for testing.
+    /// </summary>
+    /// <param name="list">List of random ints.</param>
+    /// <returns>Returns distinct ints in list.</returns>
+    /// <exception cref="NullReferenceException">Exception if list is null.</exception>
+    public static int DistinctIntStaticStorage(List<int> list)
+    {
+        int distinct = list.Count;
+        for (int i = 0; i < list.Count - 1; i++)
+        {
+            for (int j = i + 1; j < list.Count; j++)
+            {
+                if (list[i] != list[j])
+                {
+                    continue;
+                }
+
+                // Remove the next dupe to the right if it exists
+                distinct--;
+                break;
+            }
+        }
+
+        return distinct;
+    }
+
+    /// <summary>
+    /// Counts every value in list, then removes the ones
+    /// that have a dupe to its left.
+    /// Can be private, only public for testing.
+    /// </summary>
+    /// <param name="list">List of random ints.</param>
+    /// <returns>Number of random ints.</returns>
+    public static int DistinctIntSorted(List<int> list)
+    {
+        list.Sort();
+        var distinct = list.Count;
+        for (var i = 0; i < list.Count - 1; i++)
+        {
+            // Every element that has a dupe to its left has already
+            // been counted.
+            if (list[i] == list[i + 1])
+            {
+                distinct--;
+            }
+        }
+
+        return distinct;
+    }
+
+    /// <summary>
     /// Returns string to be displayed.
     /// </summary>
     /// <returns>String of method results.</returns>
-    public static string RunDistinctIntegers()
+    private static string RunDistinctIntegers()
     {
-        StringBuilder result = new StringBuilder("1. HashSet method: ");
+        var result = new StringBuilder("1. HashSet method: ");
         var list = GetRandInts();
         result.Append(DistinctIntHash(list));
         result.Append(" unique numbers.\n");
@@ -57,7 +129,7 @@ public class MainWindowViewModel : ViewModelBase
     /// Gets a list of 10000 ints between 1 and 20000, inclusive.
     /// </summary>
     /// <returns>Returns list of random ints.</returns>
-    public static List<int> GetRandInts()
+    private static List<int> GetRandInts()
     {
         List<int> list = new List<int>();
         Random rand = new Random();
@@ -67,71 +139,5 @@ public class MainWindowViewModel : ViewModelBase
         }
 
         return list;
-    }
-
-    /// <summary>
-    /// Gets number of distinct ints in a list by
-    /// putting them into a hash set.
-    /// </summary>
-    /// <param name="list">List of random integers.</param>
-    /// <returns>Num of distinct ints.</returns>
-    /// <exception cref="NullReferenceException">Thrown if list is null.</exception>
-    public static int DistinctIntHash(List<int> list)
-    {
-        var hashSet = new HashSet<int>();
-        foreach (var i in list)
-        {
-            hashSet.Add(i);
-        }
-
-        return hashSet.Count;
-    }
-
-    /// <summary>
-    /// Count every value in list, then check every value
-    /// to see if it has already been counted to the left.
-    /// </summary>
-    /// <param name="list">List of random ints.</param>
-    /// <returns>Returns distinct ints in list.</returns>
-    /// <exception cref="NullReferenceException">Exception if list is null.</exception>
-    public static int DistinctIntStaticStorage(List<int> list)
-    {
-        int distinct = list.Count;
-        for (int i = 0; i < list.Count - 1; i++)
-        {
-            for (int j = i + 1; j < list.Count; j++)
-            {
-                if (list[i] == list[j])
-                {
-                    distinct--;
-                    break;
-                }
-            }
-        }
-
-        return distinct;
-    }
-
-    /// <summary>
-    /// Counts every value in list, then removes the ones
-    /// that have a dupe to its left.
-    /// </summary>
-    /// <param name="list">List of random ints.</param>
-    /// <returns>Number of random ints.</returns>
-    public static int DistinctIntSorted(List<int> list)
-    {
-        list.Sort();
-        var distinct = list.Count;
-        for (var i = 0; i < list.Count - 1; i++)
-        {
-            // Every element that has a dupe to its left has already
-            // been counted.
-            if (list[i] == list[i + 1])
-            {
-                distinct--;
-            }
-        }
-
-        return distinct;
     }
 }
