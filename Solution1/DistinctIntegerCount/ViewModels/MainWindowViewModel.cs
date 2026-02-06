@@ -2,5 +2,17 @@
 
 public partial class MainWindowViewModel : ViewModelBase
 {
-    public string Greeting { get; } = "Welcome to Avalonia!";
+    public MainWindowViewModel()
+    {
+        Greeting = RunDistinctIntegers();
+    }
+
+    private string RunDistinctIntegers()
+    {
+        return "";
+    }
+    
+    public string Greeting { get; set; }
+        
+       
 }
