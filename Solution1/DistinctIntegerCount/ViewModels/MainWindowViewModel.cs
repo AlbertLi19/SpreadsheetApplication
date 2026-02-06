@@ -39,10 +39,12 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// 
+    /// Gets number of distinct ints in a list by
+    /// putting them into a hash set
     /// </summary>
     /// <param name="list"></param>
-    /// <returns></returns>
+    /// <returns>Num of distinct ints</returns>
+    /// <exception cref="NullReferenceException">Thrown if list is null</exception>
     public static int DistinctIntHash(List<int> list)
     {
         HashSet<int> hashSet = new HashSet<int>();
