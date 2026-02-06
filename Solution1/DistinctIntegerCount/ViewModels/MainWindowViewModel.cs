@@ -9,27 +9,27 @@ public partial class MainWindowViewModel : ViewModelBase
         Greeting = RunDistinctIntegers();
     }
 
-    private string RunDistinctIntegers()
+    public string RunDistinctIntegers()
     {
         return "";
     }
 
-    private List<int> GetRandInts()
+    public static List<int> GetRandInts()
     {
         return null;
     }
 
-    private int DistinctIntHash(List<int> list)
+    public static int DistinctIntHash(List<int> list)
     {
         return 0;
     }
 
-    private int DistinctIntStaticStorage(List<int> list)
+    public static int DistinctIntStaticStorage(List<int> list)
     {
         return 0;
     }
 
-    private int DistinctIntSorted(List<int> list)
+    public static int DistinctIntSorted(List<int> list)
     {
         return 0;
     }
