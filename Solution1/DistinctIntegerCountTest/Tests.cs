@@ -221,4 +221,37 @@ public class Tests
 
         Assert.That(MainWindowViewModel.DistinctIntSorted(list), Is.EqualTo(8000));
     }
+
+    /// <summary>
+    /// Tests null list in hash method.
+    /// </summary>
+    [Test]
+    public void TestExceptionHash()
+    {
+        List<int>? list = null;
+
+        Assert.Throws(typeof(NullReferenceException), () => MainWindowViewModel.DistinctIntHash(list));
+    }
+
+    /// <summary>
+    /// Tests null list in static storage method.
+    /// </summary>
+    [Test]
+    public void TestExceptionStaticStorage()
+    {
+        List<int>? list = null;
+
+        Assert.Throws(typeof(NullReferenceException), () => MainWindowViewModel.DistinctIntStaticStorage(list));
+    }
+
+    /// <summary>
+    /// Tests null list in sorted method.
+    /// </summary>
+    [Test]
+    public void TestExceptionSorted()
+    {
+        List<int>? list = null;
+
+        Assert.Throws(typeof(NullReferenceException), () => MainWindowViewModel.DistinctIntSorted(list));
+    }
 }
