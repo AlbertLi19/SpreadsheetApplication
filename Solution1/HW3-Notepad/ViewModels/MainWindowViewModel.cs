@@ -24,15 +24,19 @@ public class MainWindowViewModel : ViewModelBase
         // TODO: Your code goes here.
     }
 
+    private string _fibonacciNumbers;
+    
     /// <summary>
     /// This is a property that will notify the user interface when changed.
     /// TODO: You need to bind this property in the .axaml file
     /// </summary>
     public string FibonacciNumbers
     {
-        get => fibonacciNumbers;
-        private set => this.RaiseAndSetIfChanged(ref fibonacciNumbers, value);
+        get => _fibonacciNumbers;
+        private set => this.RaiseAndSetIfChanged(ref _fibonacciNumbers, value);
     }
+    
+    
 
     /// <summary>
     /// This method will be executed when the user wants to load content from a file.
@@ -45,7 +49,7 @@ public class MainWindowViewModel : ViewModelBase
 
         // If the user selected a file, create the stream reader and load the text.
         var textReader = new StreamReader(filePath);
-        LoadText(textReader);
+        //LoadText(textReader);
         textReader.Close();
     }
 

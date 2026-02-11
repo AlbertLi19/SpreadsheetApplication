@@ -2,6 +2,7 @@
 // Copyright (c) CptS 321 Instructor. All rights reserved.
 // </copyright>
 
+using System;
 using Avalonia.Platform.Storage;
 
 namespace HW3_Notepad.Views;
@@ -31,7 +32,12 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         
         // TODO: add code for saving
     }
-/*
+
+    private Task DoOpenFile(IInteractionContext<Unit, string?> arg)
+    {
+        throw new NotImplementedException();
+    }
+    /*
     // Use the following version of DoOpenFile if you are using Avalonia 10
     /// <summary>
     /// Opens a dialog to select a file which will be used to load content.
