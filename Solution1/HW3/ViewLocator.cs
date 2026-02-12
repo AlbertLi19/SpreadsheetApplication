@@ -2,9 +2,9 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
-using HW3_Notepad.ViewModels;
+using HW3.ViewModels;
 
-namespace HW3_Notepad;
+namespace HW3;
 
 /// <summary>
 /// Given a view model, returns the corresponding view if possible.

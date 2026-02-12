@@ -1,7 +1,8 @@
 ﻿using Avalonia;
+using ReactiveUI.Avalonia;
 using System;
 
-namespace HW3_Notepad;
+namespace HW3;
 
 sealed class Program
 {
@@ -17,5 +18,6 @@ sealed class Program
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
-            .LogToTrace();
+            .LogToTrace()
+            .UseReactiveUI();
 }
