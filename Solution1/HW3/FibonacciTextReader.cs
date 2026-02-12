@@ -2,16 +2,19 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-using System.IO;
-
 namespace HW3;
 
+using System.IO;
+
+/// <summary>
+/// 
+/// </summary>
 public class FibonacciTextReader : TextReader
 {
     private int currentLine;
     public FibonacciTextReader(int maxLines)
     {
-        currentLine = 0;
+        
     }
 
     public override string ReadLine()

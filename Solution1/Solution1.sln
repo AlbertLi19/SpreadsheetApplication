@@ -4,6 +4,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HW1", "HW1\HW1.csproj", "{1
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HW3", "HW3\HW3.csproj", "{1A0ACBCF-1D58-4D98-9351-3674299D3908}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FibonacciTextReaderTest", "FibonacciTextReaderTest\FibonacciTextReaderTest.csproj", "{949EC500-AC87-462E-B422-F08B6001484E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{1A0ACBCF-1D58-4D98-9351-3674299D3908}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1A0ACBCF-1D58-4D98-9351-3674299D3908}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1A0ACBCF-1D58-4D98-9351-3674299D3908}.Release|Any CPU.Build.0 = Release|Any CPU
+		{949EC500-AC87-462E-B422-F08B6001484E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{949EC500-AC87-462E-B422-F08B6001484E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{949EC500-AC87-462E-B422-F08B6001484E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{949EC500-AC87-462E-B422-F08B6001484E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
