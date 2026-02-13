@@ -95,7 +95,10 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         {
             await using var stream = await filePath.OpenWriteAsync();
             using var streamWriter = new StreamWriter(stream);
-            await streamWriter.WriteLineAsync("Hello World!");
+            if (DataContext is MainWindowViewModel viewModel)
+            {
+                await streamWriter.WriteLineAsync(viewModel.FibonacciNumbers);
+            }
         }
         interaction.SetOutput(filePath.Path.AbsolutePath);
 

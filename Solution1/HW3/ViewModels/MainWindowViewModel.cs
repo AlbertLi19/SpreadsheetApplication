@@ -2,6 +2,7 @@
 // Copyright (c) CptS 321 Instructor. All rights reserved.
 // </copyright>
 
+
 namespace HW3.ViewModels;
 
 using System.IO;
