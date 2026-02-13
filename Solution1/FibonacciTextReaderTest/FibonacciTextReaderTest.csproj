@@ -28,4 +28,8 @@
       <ProjectReference Include="..\HW3\HW3.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <AdditionalFiles Include="stylecop.json" />
+    </ItemGroup>
+
 </Project>
