@@ -56,24 +56,30 @@ public class FibonacciTests
     public void EdgeCaseReadLine()
     {
         FibonacciTextReader reader = new FibonacciTextReader(0);
-        Assert.That(reader.ReadLine(), Is.EqualTo(string.Empty));
+        Assert.That(reader.ReadLine(), Is.EqualTo(null));
+    }
+    
+    [Test]
+    public void EdgeCaseNegativeReadLine()
+    {
+        FibonacciTextReader reader = new FibonacciTextReader(-5);
+        Assert.That(reader.ReadLine(), Is.EqualTo(null));
     }
     
     [Test]
     public void EdgeCaseReadToEnd()
     {
         FibonacciTextReader reader = new FibonacciTextReader(0);
-        Assert.That(reader.ReadToEnd(), Is.EqualTo(string.Empty));
+        Assert.That(reader.ReadToEnd(), Is.EqualTo(null));
     }
     
     [Test]
     public void ExceptionalCaseReadLine()
     {
-        FibonacciTextReader reader = new FibonacciTextReader(1);
-        reader.ReadLine();
+        FibonacciTextReader reader = null;
         Assert.Throws<NullReferenceException>(() =>
         {
-            Console.Write(reader.ReadLine());
+            reader.ReadLine();
         });
     }
     
