@@ -30,24 +30,26 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         InitializeComponent();
         DataContext = new MainWindowViewModel();
 
-        this.WhenActivated(d => d(ViewModel!.AskForFileToLoad.RegisterHandler((Func<IInteractionContext<Unit, string?>, Task>)DoOpenFile)));
+        this.WhenActivated(d => d(ViewModel!.AskForFileToLoad.RegisterHandler(DoOpenFile)));
         AvaloniaXamlLoader.Load(this);
         
         // TODO: add code for saving
     }
 
+    /*
     private Task DoOpenFile(IInteractionContext<Unit, string?> arg)
     {
         throw new NotImplementedException();
     }
-
+    */
+    
     // Use the following version of DoOpenFile if you are using Avalonia 11
     /// <summary>
     /// Opens a dialog to select a file which will be used to load content.
     /// </summary>
     /// <param name="interaction">Defines the Input/Output necessary for this workflow to complete successfully.</param>
     /// <returns>A <see cref="Task"/> representing the result of the asynchronous operation.</returns>
-    private async Task DoOpenFile(InteractionContext<Unit, string?> interaction)
+    private async Task DoOpenFile(IInteractionContext<Unit, string> interactionContext)
     {
         // Get top level from the current control. Alternatively, you can use Window reference instead.
         var topLevel = TopLevel.GetTopLevel(this);
@@ -65,7 +67,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
           FileTypeFilter = fileTypes,
         });
 
-        interaction.SetOutput(filePath.Count == 1 ? filePath[0].Path.AbsolutePath : null);
+        interactionContext.SetOutput(filePath.Count == 1 ? filePath[0].Path.AbsolutePath : null);
   
     }
 

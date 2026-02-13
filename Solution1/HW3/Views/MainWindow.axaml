@@ -18,10 +18,14 @@
     <DockPanel>
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="_File">
-                <MenuItem Header="_Open..."/>
-                </MenuItem>
-            </Menu>
+                <MenuItem Header="_Load from file..." Command="{Binding LoadFromFile}"/>
+                <MenuItem Header="Load Fibonacci numbers (first 50)"/>
+                <MenuItem Header="Load Fibonacci numbers (first 100)"/>
+                <Separator/>
+                <MenuItem Header="Save to file..."/>
+            </MenuItem>
+        </Menu>
     
-        <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding FibonacciNumbers}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
     </DockPanel>
 </Window>

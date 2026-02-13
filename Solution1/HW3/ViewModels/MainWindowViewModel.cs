@@ -68,6 +68,7 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
 
     private void LoadText(TextReader sr)
     {
+        _fibonacciNumbers = sr.ReadToEnd();
         // Replace textbox text with sr.ReadToEnd()
     }
 }
