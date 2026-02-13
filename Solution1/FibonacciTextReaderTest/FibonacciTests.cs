@@ -37,7 +37,7 @@ public class FibonacciTests
     public void NormalCaseReadToEnd()
     {
         FibonacciTextReader reader = new FibonacciTextReader(7);
-        Assert.That(reader.ReadToEnd(), Is.EqualTo("1: 0\n2: 1\n3: 1\n4: 2\n5: 3\n6: 5\n7:8\n"));
+        Assert.That(reader.ReadToEnd(), Is.EqualTo("1: 0\n2: 1\n3: 1\n4: 2\n5: 3\n6: 5\n7: 8\n"));
     }
 
     [Test]
