@@ -53,7 +53,7 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
 
         // If the user selected a file, create the stream reader and load the text.
         var textReader = new StreamReader(filePath);
-        //LoadText(textReader);
+        LoadText(textReader);
         textReader.Close();
     }
 
@@ -65,4 +65,9 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
     public Interaction<Unit, string?> AskForFileToLoad { get; }
 
     // other code...
+
+    private void LoadText(TextReader sr)
+    {
+        // Replace textbox text with sr.ReadToEnd()
+    }
 }
