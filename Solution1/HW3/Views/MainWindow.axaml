@@ -26,6 +26,10 @@
             </MenuItem>
         </Menu>
     
-        <TextBlock Text="{Binding FibonacciNumbers}" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+        <ScrollViewer>
+            <StackPanel>
+                <TextBlock Text="{Binding FibonacciNumbers}" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+            </StackPanel>
+            </ScrollViewer>
     </DockPanel>
 </Window>
