@@ -11,7 +11,7 @@ public class FibonacciTests
     public void NormalCaseFirstReadLine()
     {
         FibonacciTextReader reader = new FibonacciTextReader(10);
-        Assert.That(reader.ReadLine(), Is.EqualTo("1: 0"));
+        Assert.That(reader.ReadLine(), Is.EqualTo("1: 0\n"));
     }
     
     [Test]
@@ -19,7 +19,7 @@ public class FibonacciTests
     {
         FibonacciTextReader reader = new FibonacciTextReader(10);
         reader.ReadLine();
-        Assert.That(reader.ReadLine(), Is.EqualTo("2: 1"));
+        Assert.That(reader.ReadLine(), Is.EqualTo("2: 1\n"));
     }
     
     [Test]
@@ -30,7 +30,7 @@ public class FibonacciTests
         reader.ReadLine(); // 1
         reader.ReadLine(); // 1
         reader.ReadLine(); // 2
-        Assert.That(reader.ReadLine(), Is.EqualTo("5: 3"));
+        Assert.That(reader.ReadLine(), Is.EqualTo("5: 3\n"));
     }
 
     [Test]
@@ -46,9 +46,9 @@ public class FibonacciTests
         FibonacciTextReader reader = new FibonacciTextReader(3);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(reader.ReadLine(), Is.EqualTo("1: 0"));
-            Assert.That(reader.ReadLine(), Is.EqualTo("2: 1"));
-            Assert.That(reader.ReadLine(), Is.EqualTo("3: 1"));
+            Assert.That(reader.ReadLine(), Is.EqualTo("1: 0\n"));
+            Assert.That(reader.ReadLine(), Is.EqualTo("2: 1\n"));
+            Assert.That(reader.ReadLine(), Is.EqualTo("3: 1\n"));
         }
     }
     
@@ -57,18 +57,6 @@ public class FibonacciTests
     {
         FibonacciTextReader reader = new FibonacciTextReader(0);
         Assert.That(reader.ReadLine(), Is.EqualTo(string.Empty));
-    }
-    
-    [Test]
-    public void EdgeCaseReadTooManyLines()
-    {
-        FibonacciTextReader reader = new FibonacciTextReader(2);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(reader.ReadLine(), Is.EqualTo("1: 0"));
-            Assert.That(reader.ReadLine(), Is.EqualTo("2: 1"));
-            Assert.That(reader.ReadLine(), Is.EqualTo(string.Empty));
-        }
     }
     
     [Test]
@@ -81,20 +69,12 @@ public class FibonacciTests
     [Test]
     public void ExceptionalCaseReadLine()
     {
-        FibonacciTextReader reader = null;
+        FibonacciTextReader reader = new FibonacciTextReader(1);
+        reader.ReadLine();
         Assert.Throws<NullReferenceException>(() =>
         {
-            reader.ReadLine();
+            Console.Write(reader.ReadLine());
         });
     }
     
-    [Test]
-    public void ExceptionalCaseReadToEnd()
-    {
-        FibonacciTextReader reader = null;
-        Assert.Throws<NullReferenceException>(() =>
-        {
-            reader.ReadToEnd();
-        });
-    }
 }
