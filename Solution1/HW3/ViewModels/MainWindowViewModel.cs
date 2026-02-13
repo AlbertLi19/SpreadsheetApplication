@@ -16,6 +16,11 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
     
     private string fibonacciNumbers;
     
+    
+    public Interaction<Unit, string?> AskForFileToLoad { get; }
+    
+    public Interaction<Unit, string?> AskForFileToSave { get; }
+    
     public MainWindowViewModel()
     {
         Activator = new ViewModelActivator();
@@ -65,9 +70,6 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
         // TODO: Implement this method.
     }
 
-    public Interaction<Unit, string?> AskForFileToLoad { get; }
-    
-    public Interaction<Unit, string?> AskForFileToSave { get; }
 
     private void LoadText(TextReader sr)
     {

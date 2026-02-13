@@ -22,7 +22,7 @@
                 <MenuItem Header="Load Fibonacci numbers (first 50)" Command="{Binding LoadFiftyFibonacciNumbers}"/>
                 <MenuItem Header="Load Fibonacci numbers (first 100)" Command="{Binding LoadHundredFibonacciNumbers}"/>
                 <Separator/>
-                <MenuItem Header="Save to file..."/>
+                <MenuItem Header="Save to file..." Command="{Binding SaveToFile}"/>
             </MenuItem>
         </Menu>
     

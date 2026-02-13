@@ -85,10 +85,6 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
     {
         var topLevel = TopLevel.GetTopLevel(this);
         
-        var fileType = new FilePickerFileType("txt");
-        var fileTypes = new List<FilePickerFileType>();
-        fileTypes.Add(fileType);
-
         var filePath = await topLevel.StorageProvider.SaveFilePickerAsync(
             new FilePickerSaveOptions
             {
@@ -99,9 +95,9 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         {
             await using var stream = await filePath.OpenWriteAsync();
             using var streamWriter = new StreamWriter(stream);
-            await streamWriter.WriteLineAsync(content);
+            await streamWriter.WriteLineAsync("Hello World!");
         }
-        //interaction.SetOutput(filePath.Count == 1 ? filePath[0].Path.AbsolutePath : null);
+        interaction.SetOutput(filePath.Path.AbsolutePath);
 
         // TODO: your code goes here.
     }
