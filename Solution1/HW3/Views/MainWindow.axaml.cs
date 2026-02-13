@@ -2,20 +2,20 @@
 // Copyright (c) CptS 321 Instructor. All rights reserved.
 // </copyright>
 
-using System;
-using System.Reactive.Disposables;
-using Avalonia.Markup.Xaml;
-using Avalonia.Platform.Storage;
-
 namespace HW3.Views;
 
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Reactive;
+using System.Reactive.Disposables;
 using System.Threading.Tasks;
 using Avalonia.Controls;
-using ReactiveUI.Avalonia;
+using Avalonia.Markup.Xaml;
+using Avalonia.Platform.Storage;
 using HW3.ViewModels;
 using ReactiveUI;
+using ReactiveUI.Avalonia;
 
 /// <summary>
 /// This class handles all necessary UI events to communicate with the view model and sub windows.
@@ -30,7 +30,11 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         InitializeComponent();
         DataContext = new MainWindowViewModel();
 
-        this.WhenActivated(d => d(ViewModel!.AskForFileToLoad.RegisterHandler(DoOpenFile)));
+        this.WhenActivated(d =>
+        {
+            ViewModel!.AskForFileToLoad.RegisterHandler(this.DoOpenFile);
+            ViewModel!.AskForFileToSave.RegisterHandler(this.DoSaveFile);
+        });
         AvaloniaXamlLoader.Load(this);
         
         // TODO: add code for saving
@@ -49,7 +53,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
     /// </summary>
     /// <param name="interaction">Defines the Input/Output necessary for this workflow to complete successfully.</param>
     /// <returns>A <see cref="Task"/> representing the result of the asynchronous operation.</returns>
-    private async Task DoOpenFile(IInteractionContext<Unit, string> interactionContext)
+    private async Task DoOpenFile(IInteractionContext<Unit, string> interaction)
     {
         // Get top level from the current control. Alternatively, you can use Window reference instead.
         var topLevel = TopLevel.GetTopLevel(this);
@@ -67,7 +71,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
           FileTypeFilter = fileTypes,
         });
 
-        interactionContext.SetOutput(filePath.Count == 1 ? filePath[0].Path.AbsolutePath : null);
+        interaction.SetOutput(filePath.Count == 1 ? filePath[0].Path.AbsolutePath : null);
   
     }
 
@@ -75,9 +79,30 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
     /// Opens a dialog to select a file in which content will be saved.
     /// </summary>
     /// <param name="interaction">Defines the Input/Output necessary for this workflow to complete successfully.</param>
+    /// <param name="content"></param>
     /// <returns>A <see cref="Task"/> representing the result of the asynchronous operation.</returns>
-    private async Task DoSaveFile(InteractionContext<Unit, string?> interaction)
+    private async Task DoSaveFile(IInteractionContext<Unit, string?> interaction)
     {
+        var topLevel = TopLevel.GetTopLevel(this);
+        
+        var fileType = new FilePickerFileType("txt");
+        var fileTypes = new List<FilePickerFileType>();
+        fileTypes.Add(fileType);
+
+        var filePath = await topLevel.StorageProvider.SaveFilePickerAsync(
+            new FilePickerSaveOptions
+            {
+                Title = "Save Text File",
+            });
+
+        if (filePath is not null)
+        {
+            await using var stream = await filePath.OpenWriteAsync();
+            using var streamWriter = new StreamWriter(stream);
+            await streamWriter.WriteLineAsync(content);
+        }
+        //interaction.SetOutput(filePath.Count == 1 ? filePath[0].Path.AbsolutePath : null);
+
         // TODO: your code goes here.
     }
 }

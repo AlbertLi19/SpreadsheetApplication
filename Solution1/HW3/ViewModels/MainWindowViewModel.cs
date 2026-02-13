@@ -2,8 +2,6 @@
 // Copyright (c) CptS 321 Instructor. All rights reserved.
 // </copyright>
 
-using System;
-
 namespace HW3.ViewModels;
 
 using System.IO;
@@ -28,13 +26,13 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
         // Create an interaction between the view model and the view for the file to be loaded:
         AskForFileToLoad = new Interaction<Unit, string?>();
 
+        AskForFileToSave = new Interaction<Unit, string?>();
         // Similarly to load, there is a need to create an interaction for saving into a file:
         // TODO: Your code goes here.
     }
 
     /// <summary>
     /// This is a property that will notify the user interface when changed.
-    /// TODO: You need to bind this property in the .axaml file
     /// </summary>
     public string FibonacciNumbers
     {
@@ -59,17 +57,21 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
 
     public async void SaveToFile()
     {
+        var filePath = await AskForFileToSave.Handle(default);
+        if (filePath == null) return;
+        
+        
+
         // TODO: Implement this method.
     }
 
     public Interaction<Unit, string?> AskForFileToLoad { get; }
-
-    // other code...
+    
+    public Interaction<Unit, string?> AskForFileToSave { get; }
 
     private void LoadText(TextReader sr)
     {
         this.FibonacciNumbers = sr.ReadToEnd();
-        // Replace textbox text with sr.ReadToEnd()
     }
 
     public void LoadFiftyFibonacciNumbers()
