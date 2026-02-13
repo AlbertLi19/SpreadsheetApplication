@@ -19,13 +19,13 @@
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="_File">
                 <MenuItem Header="_Load from file..." Command="{Binding LoadFromFile}"/>
-                <MenuItem Header="Load Fibonacci numbers (first 50)"/>
-                <MenuItem Header="Load Fibonacci numbers (first 100)"/>
+                <MenuItem Header="Load Fibonacci numbers (first 50)" Command="{Binding LoadFiftyFibonacciNumbers}"/>
+                <MenuItem Header="Load Fibonacci numbers (first 100)" Command="{Binding LoadHundredFibonacciNumbers}"/>
                 <Separator/>
                 <MenuItem Header="Save to file..."/>
             </MenuItem>
         </Menu>
     
-        <TextBlock Text="{Binding FibonacciNumbers}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding FibonacciNumbers}" HorizontalAlignment="Left" VerticalAlignment="Top"/>
     </DockPanel>
 </Window>

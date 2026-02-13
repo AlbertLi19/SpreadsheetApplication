@@ -2,12 +2,13 @@
 // Copyright (c) CptS 321 Instructor. All rights reserved.
 // </copyright>
 
-using System.Reactive.Disposables;
+using System;
 
 namespace HW3.ViewModels;
 
 using System.IO;
 using System.Reactive;
+using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using ReactiveUI;
 
@@ -15,13 +16,12 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
 {
     public ViewModelActivator Activator { get; }
     
-    private string _fibonacciNumbers;
-    
-    public string Greeting { get; } = "Welcome to Avalonia!";
+    private string fibonacciNumbers;
     
     public MainWindowViewModel()
     {
         Activator = new ViewModelActivator();
+        this.fibonacciNumbers = "1: 0";
         this.WhenActivated((CompositeDisposable d) =>
         {
         });
@@ -38,8 +38,8 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
     /// </summary>
     public string FibonacciNumbers
     {
-        get => _fibonacciNumbers;
-        private set => this.RaiseAndSetIfChanged(ref _fibonacciNumbers, value);
+        get => this.fibonacciNumbers;
+        private set => this.RaiseAndSetIfChanged(ref this.fibonacciNumbers, value);
     }
 
     /// <summary>
@@ -68,7 +68,19 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
 
     private void LoadText(TextReader sr)
     {
-        _fibonacciNumbers = sr.ReadToEnd();
+        this.fibonacciNumbers = sr.ReadToEnd();
         // Replace textbox text with sr.ReadToEnd()
+    }
+
+    public void LoadFiftyFibonacciNumbers()
+    {
+        FibonacciTextReader fibReader = new FibonacciTextReader(50);
+        this.FibonacciNumbers = fibReader.ReadToEnd();
+    }
+
+    public void LoadHundredFibonacciNumbers()
+    {
+        FibonacciTextReader fibReader = new FibonacciTextReader(100);
+        this.FibonacciNumbers = fibReader.ReadToEnd();
     }
 }
