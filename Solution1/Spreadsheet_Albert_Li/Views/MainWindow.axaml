@@ -15,12 +15,8 @@
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
-    <DataGrid Name="SpreadsheetDataGrid" AutoGenerateColumns="False">
+    <DataGrid Name="SpreadsheetDataGrid" AutoGenerateColumns="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
         <DataGrid.Columns>
-            <DataGridTextColumn Header="A"></DataGridTextColumn>
-            <DataGridTextColumn Header="B"></DataGridTextColumn>
-            <DataGridTextColumn Header="C"></DataGridTextColumn>
-            <DataGridTextColumn Header="D"></DataGridTextColumn>
         </DataGrid.Columns>
     </DataGrid>
     
