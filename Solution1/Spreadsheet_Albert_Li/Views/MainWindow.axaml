@@ -15,6 +15,13 @@
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
-    <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-
+    <DataGrid Name="SpreadsheetDataGrid" AutoGenerateColumns="False">
+        <DataGrid.Columns>
+            <DataGridTextColumn Header="A"></DataGridTextColumn>
+            <DataGridTextColumn Header="B"></DataGridTextColumn>
+            <DataGridTextColumn Header="C"></DataGridTextColumn>
+            <DataGridTextColumn Header="D"></DataGridTextColumn>
+        </DataGrid.Columns>
+    </DataGrid>
+    
 </Window>
