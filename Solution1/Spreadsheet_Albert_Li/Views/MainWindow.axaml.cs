@@ -15,4 +15,6 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 viewModel.InitializeDataGrid(this.SpreadsheetDataGrid);
         };
     }
+    
+    
 }

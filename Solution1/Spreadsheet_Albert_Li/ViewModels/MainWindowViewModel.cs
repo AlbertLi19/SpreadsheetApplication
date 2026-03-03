@@ -1,4 +1,5 @@
-﻿using Avalonia.Controls;
+﻿using System.Collections.Generic;
+using Avalonia.Controls;
 using ReactiveUI;
 using System.IO;
 using System.Reactive;
@@ -23,6 +24,17 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
                 Header = (char)('A' + i),
             });
         }
+    }
+
+    public void InitializeSpreadsheet()
+    {
+        const int rowCount = 50;
+        const int columnCount = 'Z' - 'A' + 1;
+        
+        _spreadsheet = new Spreadsheet(rowCount, columnCount);
+        _spreadsheetData = new List<List<Cell>>(rowCount);
+        
+
     }
 
     public ViewModelActivator Activator { get; }
