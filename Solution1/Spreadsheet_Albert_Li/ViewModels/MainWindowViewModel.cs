@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Data.Common;
 using Avalonia.Controls;
 using ReactiveUI;
@@ -14,11 +15,16 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
     private Spreadsheet _spreadsheet;
     
     private List<List<Cell>> _spreadsheetData;
+    
+    public ObservableCollection<List<Cell>> CellCollection { get; }
+    
 
     public MainWindowViewModel()
     {
         this.Activator = new ViewModelActivator();
         InitializeSpreadsheet();
+        CellCollection = new ObservableCollection<List<Cell>>(_spreadsheetData);
+        
     }
 
     public void InitializeDataGrid(DataGrid dataGrid)
@@ -44,8 +50,10 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
             var columns = new List<Cell>(columnCount);
             foreach (var columnIndex in Enumerable.Range(0, columnCount))
             {
-                columns.Add(this._spreadsheet.Cells(rowIndex, columnIndex));
+                columns.Add(_spreadsheet.Cells[rowIndex, columnIndex]);
             }
+            
+            _spreadsheetData.Add(columns);
         }
 
     }
