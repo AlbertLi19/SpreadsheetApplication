@@ -11,7 +11,7 @@ public abstract class Cell : INotifyPropertyChanged
     
     public int columnIndex { get; }
 
-    protected string text;
+    protected string text; // TODO
 
     protected Cell(int rowIndex, int columnIndex)
     {

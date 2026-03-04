@@ -1,7 +1,9 @@
 ﻿using System.Collections.Generic;
+using System.Data.Common;
 using Avalonia.Controls;
 using ReactiveUI;
 using System.IO;
+using System.Linq;
 using System.Reactive;
 using SpreadsheetEngine;
 
@@ -10,10 +12,13 @@ namespace Spreadsheet_Albert_Li.ViewModels;
 public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
 {
     private Spreadsheet _spreadsheet;
+    
+    private List<List<Cell>> _spreadsheetData;
 
     public MainWindowViewModel()
     {
         this.Activator = new ViewModelActivator();
+        InitializeSpreadsheet();
     }
 
     public void InitializeDataGrid(DataGrid dataGrid)
@@ -34,7 +39,14 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
 
         _spreadsheet = new Spreadsheet(rowCount, columnCount);
         _spreadsheetData = new List<List<Cell>>(rowCount);
-        
+        foreach (var rowIndex in Enumerable.Range(0, rowCount))
+        {
+            var columns = new List<Cell>(columnCount);
+            foreach (var columnIndex in Enumerable.Range(0, columnCount))
+            {
+                columns.Add(this._spreadsheet.Cells(rowIndex, columnIndex));
+            }
+        }
 
     }
 

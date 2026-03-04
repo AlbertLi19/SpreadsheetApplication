@@ -6,9 +6,34 @@ namespace SpreadsheetEngine;
 
 public class Spreadsheet
 {
+    private Cell[,] cells;
+
+    private int columnCount;
+    
+    private int rowCount;
+
+    public int ColumnCount => columnCount;
+
+    public int RowCount => rowCount;
+
+    public Cell[,] Cells
+    {
+        get { return cells; }
+        set { cells = value; }
+    }
+
     public Spreadsheet(int rowCount, int columnCount)
     {
-        var Cells = Cell[rowCount, columnCount];
+        Cells = new Cell[rowCount, columnCount];
+        for (int i = 0; i < rowCount; i++)
+        {
+            for (int j = 0; j < columnCount; j++)
+            {
+                var newCell = new SpreadsheetCell(i, j);
+                Cells[i, j] = newCell;
+            }
+        }
+
     }
     
     
