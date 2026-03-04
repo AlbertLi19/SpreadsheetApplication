@@ -3,12 +3,13 @@ using Avalonia.Controls;
 using ReactiveUI;
 using System.IO;
 using System.Reactive;
+using SpreadsheetEngine;
 
 namespace Spreadsheet_Albert_Li.ViewModels;
 
 public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
 {
-    public string Greeting { get; } = "Welcome to Avalonia!";
+    private Spreadsheet _spreadsheet;
 
     public MainWindowViewModel()
     {
@@ -30,7 +31,7 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
     {
         const int rowCount = 50;
         const int columnCount = 'Z' - 'A' + 1;
-        
+
         _spreadsheet = new Spreadsheet(rowCount, columnCount);
         _spreadsheetData = new List<List<Cell>>(rowCount);
         
