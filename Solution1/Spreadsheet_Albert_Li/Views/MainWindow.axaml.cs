@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using ReactiveUI.Avalonia;
 using Spreadsheet_Albert_Li.ViewModels;
@@ -14,7 +15,14 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             if (DataContext is MainWindowViewModel viewModel)
                 viewModel.InitializeDataGrid(this.SpreadsheetDataGrid);
         };
+
+        this.SpreadsheetDataGrid.LoadingRow += (sender, args) =>
+        {
+            args.Row.Header = args.Row.Index + 1;
+        };
     }
+    
+    
     
     
 }

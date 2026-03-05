@@ -15,9 +15,20 @@
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
-    <DataGrid Name="SpreadsheetDataGrid" AutoGenerateColumns="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" ItemsSource="{Binding CellCollection}">
+    <DataGrid Name="SpreadsheetDataGrid" AutoGenerateColumns="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" ItemsSource="{Binding CellCollection}" RowHeaderWidth="40">
         <DataGrid.Columns>
         </DataGrid.Columns>
+        <DataGrid.Styles>
+            <!-- Add bottom lines to row headers -->
+            <Style Selector="DataGridRowHeader">
+                <Setter Property="AreSeparatorsVisible" Value="True" />
+            </Style>
+            <!-- Add bottom and right lines to grid cells-->
+            <Style Selector="DataGridCell /template/ ContentPresenter">
+                <Setter Property="BorderThickness" Value="0,0,1,1" />
+                <Setter Property="BorderBrush" Value="#33000000" />
+            </Style>
+        </DataGrid.Styles>
     </DataGrid>
     
 </Window>

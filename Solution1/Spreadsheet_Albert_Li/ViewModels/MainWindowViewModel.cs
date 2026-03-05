@@ -57,6 +57,7 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
         }
 
     }
+    
 
     public ViewModelActivator Activator { get; }
 }
