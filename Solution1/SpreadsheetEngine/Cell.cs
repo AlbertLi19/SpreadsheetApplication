@@ -11,7 +11,21 @@ public abstract class Cell : INotifyPropertyChanged
     
     public int columnIndex { get; }
 
-    protected string text; // TODO
+    protected string text;
+
+    public string Text
+    {
+        get { return this.text; }
+        set
+        {
+            if (this.text == value)
+            {
+                return;
+            }
+            this.text = value;
+            this.OnPropertyChanged(value);
+        }
+    }
 
     protected Cell(int rowIndex, int columnIndex)
     {
@@ -28,9 +42,8 @@ public abstract class Cell : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
         this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
-
 }

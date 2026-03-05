@@ -2,6 +2,9 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+
 namespace SpreadsheetEngine;
 
 public class Spreadsheet
@@ -31,19 +34,31 @@ public class Spreadsheet
             {
                 var newCell = new SpreadsheetCell(i, j);
                 Cells[i, j] = newCell;
+                newCell.PropertyChanged += this.CellPropertyChanged;
             }
         }
 
     }
     
-    
+    //TODO
     public Cell GetCell(int rowIndex, int columnIndex)
     {
         return null;
     }
 
+    //TODO
     public Cell GetCell(string cellName)
     {
         return null;
     }
+    
+    public event PropertyChangedEventHandler? CellPropertyChanged;
+
+
+    protected virtual void OnCellPropertyChanged([CallerMemberName] string? propertyName = null)
+    {
+        this.CellPropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+
 }
