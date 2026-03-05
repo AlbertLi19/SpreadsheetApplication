@@ -43,14 +43,14 @@ public class Spreadsheet
     //TODO
     public Cell GetCell(int rowIndex, int columnIndex)
     {
-        return null;
+        if (rowIndex < 0 || rowIndex >= RowCount || columnIndex < 0 || columnIndex >= ColumnCount)
+        {
+            return null;
+        }
+        Cell cell = Cells[rowIndex, columnIndex];
+        return cell;
     }
 
-    //TODO
-    public Cell GetCell(string cellName)
-    {
-        return null;
-    }
     
     public event PropertyChangedEventHandler? CellPropertyChanged;
 

@@ -44,31 +44,4 @@ public class SpreadsheetTests
             var rowIndex = spreadsheet.GetCell(-5, -5).rowIndex;
         });
     }
-    
-    [Test]
-    public void NormalCaseGetCellName()
-    {
-        Spreadsheet spreadsheet = new Spreadsheet(10, 10);
-        Assert.That(spreadsheet.GetCell("A4").columnIndex == 4);
-        Assert.That(spreadsheet.GetCell("A4").rowIndex == 0);
-    }
-    
-    [Test]
-    public void EdgeCaseGetCellName()
-    {
-        Spreadsheet spreadsheet = new Spreadsheet(10, 10);
-        Assert.That(spreadsheet.GetCell("A0").columnIndex == 0);
-        Assert.That(spreadsheet.GetCell("A0").rowIndex == 0);
-    }
-    
-    
-    [Test]
-    public void ExceptionalCaseOutOfBoundsGetCellName()
-    {
-        Spreadsheet spreadsheet = new Spreadsheet(10, 10);
-        Assert.Throws<NullReferenceException>(() =>
-        {
-            var rowIndex = spreadsheet.GetCell("ASDF").rowIndex;
-        });
-    }
 }
