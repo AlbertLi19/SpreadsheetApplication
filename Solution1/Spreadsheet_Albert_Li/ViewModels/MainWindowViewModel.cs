@@ -44,6 +44,7 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
         const int columnCount = 'Z' - 'A' + 1;
 
         _spreadsheet = new Spreadsheet(rowCount, columnCount);
+        _spreadsheet.PropertyChanged += this.WindowPropertyChanged; // subscribe to spreadsheet change event
         _spreadsheetData = new List<List<Cell>>(rowCount);
         foreach (var rowIndex in Enumerable.Range(0, rowCount))
         {
@@ -57,7 +58,11 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
         }
 
     }
-    
+
+    private void WindowPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        
+    }
 
     public ViewModelActivator Activator { get; }
 }

@@ -23,7 +23,7 @@ public abstract class Cell : INotifyPropertyChanged
                 return;
             }
             this.text = value;
-            this.OnPropertyChanged(value);
+            PropertyChanged(this, new PropertyChangedEventArgs(Text));
         }
     }
 
@@ -36,14 +36,10 @@ public abstract class Cell : INotifyPropertyChanged
     public string Value
     {
         get { return this.value; }
-        protected set {this.Value = value; }
+        internal set {this.Value = value; }
     }
 
 
-    public event PropertyChangedEventHandler? PropertyChanged;
+    public event PropertyChangedEventHandler? PropertyChanged =  delegate { };
 
-    private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-    {
-        this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
 }

@@ -7,7 +7,7 @@ using System.Runtime.CompilerServices;
 
 namespace SpreadsheetEngine;
 
-public class Spreadsheet
+public class Spreadsheet : INotifyPropertyChanged
 {
     private Cell[,] cells;
 
@@ -34,13 +34,12 @@ public class Spreadsheet
             {
                 var newCell = new SpreadsheetCell(i, j);
                 Cells[i, j] = newCell;
-                newCell.PropertyChanged += this.CellPropertyChanged;
+                newCell.PropertyChanged += this.PropertyChanged;
             }
         }
 
     }
     
-    //TODO
     public Cell GetCell(int rowIndex, int columnIndex)
     {
         if (rowIndex < 0 || rowIndex >= RowCount || columnIndex < 0 || columnIndex >= ColumnCount)
@@ -51,14 +50,12 @@ public class Spreadsheet
         return cell;
     }
 
-    
-    public event PropertyChangedEventHandler? CellPropertyChanged;
 
+    public event PropertyChangedEventHandler? PropertyChanged;
 
-    protected virtual void OnCellPropertyChanged([CallerMemberName] string? propertyName = null)
+    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
-        this.CellPropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
-
 
 }
