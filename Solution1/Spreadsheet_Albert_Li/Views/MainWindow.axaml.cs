@@ -16,6 +16,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 viewModel.InitializeDataGrid(this.SpreadsheetDataGrid);
         };
 
+        // header for the rows
         this.SpreadsheetDataGrid.LoadingRow += (sender, args) =>
         {
             args.Row.Header = args.Row.Index + 1;

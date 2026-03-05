@@ -6,6 +6,7 @@ using ReactiveUI;
 using System.IO;
 using System.Linq;
 using System.Reactive;
+using Avalonia.Data;
 using SpreadsheetEngine;
 
 namespace Spreadsheet_Albert_Li.ViewModels;
@@ -16,24 +17,23 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
     
     private List<List<Cell>> _spreadsheetData;
     
-    public ObservableCollection<List<Cell>> CellCollection { get; }
-    
+    public ObservableCollection<List<Cell>> CellCollection { get; protected set; }
 
     public MainWindowViewModel()
     {
         this.Activator = new ViewModelActivator();
         InitializeSpreadsheet();
-        CellCollection = new ObservableCollection<List<Cell>>(_spreadsheetData);
-        
     }
 
     public void InitializeDataGrid(DataGrid dataGrid)
     {
+        
         for (int i = 0; i < 26; i++)
         {
             dataGrid.Columns.Add(new DataGridTextColumn
             {
                 Header = (char)('A' + i),
+                Binding = new Binding("Value"),
             });
         }
     }
@@ -56,7 +56,7 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
             
             _spreadsheetData.Add(columns);
         }
-
+        CellCollection =  new ObservableCollection<List<Cell>>(_spreadsheetData);
     }
 
     private void WindowPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)

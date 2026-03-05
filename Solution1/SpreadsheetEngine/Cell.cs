@@ -1,11 +1,14 @@
 ﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Text;
 
 namespace SpreadsheetEngine;
 
 public abstract class Cell : INotifyPropertyChanged
 {
     protected string value;
+
+    private string stringName;
     
     public int rowIndex { get; }
     
@@ -23,7 +26,7 @@ public abstract class Cell : INotifyPropertyChanged
                 return;
             }
             this.text = value;
-            PropertyChanged(this, new PropertyChangedEventArgs(Text));
+            PropertyChanged(this, new PropertyChangedEventArgs(stringName));
         }
     }
 
@@ -31,6 +34,10 @@ public abstract class Cell : INotifyPropertyChanged
     {
         this.rowIndex = rowIndex;
         this.columnIndex = columnIndex;
+        var sb = new StringBuilder();
+        sb.Append(rowIndex + 'A');
+        sb.Append(columnIndex);
+        this.stringName = sb.ToString();
     }
 
     public string Value

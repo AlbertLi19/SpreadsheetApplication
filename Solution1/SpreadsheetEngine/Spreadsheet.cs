@@ -27,6 +27,8 @@ public class Spreadsheet : INotifyPropertyChanged
 
     public Spreadsheet(int rowCount, int columnCount)
     {
+        this.rowCount = rowCount;
+        this.columnCount = columnCount;
         Cells = new Cell[rowCount, columnCount];
         for (int i = 0; i < rowCount; i++)
         {
@@ -50,6 +52,16 @@ public class Spreadsheet : INotifyPropertyChanged
         return cell;
     }
 
+    public Cell GetCell(string cellName)
+    {
+        if (cellName.Length <= 1)
+        {
+            return null;
+        }
+        int rowIndex = cellName[0] - 'A';
+        int columnIndex = int.Parse(cellName.Substring(1));
+        return GetCell(rowIndex, columnIndex);
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -57,5 +69,4 @@ public class Spreadsheet : INotifyPropertyChanged
     {
         this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
-
 }

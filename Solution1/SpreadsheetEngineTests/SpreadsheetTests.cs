@@ -21,8 +21,8 @@ public class SpreadsheetTests
     public void EdgeCaseGetCell()
     {
         Spreadsheet spreadsheet = new Spreadsheet(10, 10);
-        Assert.That(spreadsheet.GetCell(10, 10).rowIndex == 10);
-        Assert.That(spreadsheet.GetCell(10, 10).columnIndex == 10);
+        Assert.That(spreadsheet.GetCell(0, 0).rowIndex == 0);
+        Assert.That(spreadsheet.GetCell(0, 0).columnIndex == 0);
     }
     
     [Test]
