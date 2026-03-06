@@ -1,0 +1,126 @@
+// <copyright file="Spreadsheet.cs" company="Albert Li, 11871844">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace SpreadsheetEngine;
+
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+
+/// <summary>
+/// Spreadsheet that holds 2d array of cells.
+/// </summary>
+public class Spreadsheet : INotifyPropertyChanged
+{
+    private Cell[,] cells;
+
+    private int columnCount;
+
+    private int rowCount;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
+    /// </summary>
+    /// <param name="rowCount">Number of rows.</param>
+    /// <param name="columnCount">Number of columns.</param>
+    public Spreadsheet(int rowCount, int columnCount)
+    {
+        this.rowCount = rowCount;
+        this.columnCount = columnCount;
+        this.Cells = new Cell[rowCount, columnCount];
+        for (int i = 0; i < rowCount; i++)
+        {
+            for (int j = 0; j < columnCount; j++)
+            {
+                var newCell = new SpreadsheetCell(i, j);
+                newCell.Text = string.Empty;
+                newCell.Value = string.Empty;
+                this.Cells[i, j] = newCell;
+                newCell.PropertyChanged += this.CellChangeHandler;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Event handler for spreadsheet.
+    /// </summary>
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>
+    /// Gets the number of columns.
+    /// </summary>
+    public int ColumnCount => this.columnCount;
+
+    /// <summary>
+    /// Gets the number of rows.
+    /// </summary>
+    public int RowCount => this.rowCount;
+
+    /// <summary>
+    /// Gets or sets the 2d array of cells.
+    /// </summary>
+    public Cell[,] Cells
+    {
+        get { return this.cells; }
+        set { this.cells = value; }
+    }
+
+    /// <summary>
+    /// Gets the cell at the given row and column indexes.
+    /// </summary>
+    /// <param name="rowIndex">Index of the row that the cell is located at.</param>
+    /// <param name="columnIndex">Index of the column that the cell is located at.</param>
+    /// <returns>The cell at the specified location or null if not found.</returns>
+    public Cell GetCell(int rowIndex, int columnIndex)
+    {
+        if (rowIndex < 0 || rowIndex >= this.RowCount || columnIndex < 0 || columnIndex >= this.ColumnCount)
+        {
+            return null;
+        }
+
+        Cell cell = this.Cells[rowIndex, columnIndex];
+        return cell;
+    }
+
+    /// <summary>
+    /// Gets the cell with the matching name.
+    /// </summary>
+    /// <param name="cellName">Name of the cell to find, using capital letter for column, then number for row.</param>
+    /// <returns>Cell with the matching name, or null if not found.</returns>
+    public Cell GetCell(string cellName)
+    {
+        if (cellName.Length <= 1)
+        {
+            return null;
+        }
+
+        int columnIndex = cellName[0] - 'A';
+        int rowIndex = int.Parse(cellName.Substring(1)) - 1;
+        return this.GetCell(rowIndex, columnIndex);
+    }
+
+    private void CellChangeHandler(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender is Cell c)
+        {
+            if (c.Text.Length > 1 && c.Text[0] == '=')
+            {
+                Cell tempCell = this.GetCell(c.Text.Substring(1));
+                if (tempCell != null)
+                {
+                    c.Value = tempCell.Value;
+                }
+                else
+                {
+                    c.Value = c.Text;
+                }
+            }
+            else
+            {
+                c.Value = c.Text;
+            }
+        }
+
+        this.PropertyChanged?.Invoke(this, e);
+    }
+}
