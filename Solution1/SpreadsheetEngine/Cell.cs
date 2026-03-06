@@ -23,6 +23,22 @@ public abstract class Cell : INotifyPropertyChanged
     private string text;
 
     /// <summary>
+    /// Initializes a new instance of the <see cref="Cell"/> class.
+    /// </summary>
+    /// <param name="rowIndex">Index of row.</param>
+    /// <param name="columnIndex">Index of column.</param>
+    protected Cell(int rowIndex, int columnIndex)
+    {
+        this.RowIndex = rowIndex;
+        this.ColumnIndex = columnIndex;
+    }
+
+    /// <summary>
+    /// Event handler for when cell changes.
+    /// </summary>
+    public event PropertyChangedEventHandler? PropertyChanged = (sender, e) => { };
+
+    /// <summary>
     /// Gets row index of the cell.
     /// </summary>
     public int RowIndex { get; }
@@ -51,20 +67,12 @@ public abstract class Cell : INotifyPropertyChanged
         }
     }
 
-    protected Cell(int rowIndex, int columnIndex)
-    {
-        this.RowIndex = rowIndex;
-        this.ColumnIndex = columnIndex;
-    }
-
+    /// <summary>
+    /// Gets calculated value of the cell.
+    /// </summary>
     public string Value
     {
         get { return this.value; }
-        internal set {this.value = value; }
+        internal set { this.value = value; }
     }
-
-
-    public event PropertyChangedEventHandler? PropertyChanged = delegate { };
-
-
 }
