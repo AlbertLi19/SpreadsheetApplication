@@ -15,9 +15,14 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
 {
     private Spreadsheet _spreadsheet;
     
-    private List<List<Cell>> _spreadsheetData;
+    private ObservableCollection<CellRow> spreadsheetData;
+
+    public ObservableCollection<CellRow> SpreadsheetData
+    {
+        get { return spreadsheetData; }
+        set { this.RaiseAndSetIfChanged(ref spreadsheetData, value); }
+    }
     
-    public ObservableCollection<List<Cell>> CellCollection { get; protected set; }
 
     public MainWindowViewModel()
     {
@@ -33,7 +38,7 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
             dataGrid.Columns.Add(new DataGridTextColumn
             {
                 Header = (char)('A' + i),
-                Binding = new Binding("Value"),
+                Binding = new Binding($"Cells[{i}].Text"),
             });
         }
     }
@@ -45,18 +50,19 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
 
         _spreadsheet = new Spreadsheet(rowCount, columnCount);
         _spreadsheet.PropertyChanged += this.WindowPropertyChanged; // subscribe to spreadsheet change event
-        _spreadsheetData = new List<List<Cell>>(rowCount);
+        spreadsheetData = new ObservableCollection<CellRow>();
+        
+        
         foreach (var rowIndex in Enumerable.Range(0, rowCount))
         {
-            var columns = new List<Cell>(columnCount);
+            var row = new Cell[columnCount];
             foreach (var columnIndex in Enumerable.Range(0, columnCount))
             {
-                columns.Add(_spreadsheet.Cells[rowIndex, columnIndex]);
+                row[columnIndex] = _spreadsheet.Cells[rowIndex, columnIndex];
             }
-            
-            _spreadsheetData.Add(columns);
+            var cellRow = new CellRow(row);
+            spreadsheetData.Add(cellRow);
         }
-        CellCollection =  new ObservableCollection<List<Cell>>(_spreadsheetData);
     }
 
     private void WindowPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)

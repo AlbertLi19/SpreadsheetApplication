@@ -35,6 +35,7 @@ public class Spreadsheet : INotifyPropertyChanged
             for (int j = 0; j < columnCount; j++)
             {
                 var newCell = new SpreadsheetCell(i, j);
+                newCell.Text = i.ToString() + ", " + j.ToString();
                 Cells[i, j] = newCell;
                 newCell.PropertyChanged += this.PropertyChanged;
             }
@@ -68,5 +69,13 @@ public class Spreadsheet : INotifyPropertyChanged
     protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
         this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+    protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value)) return false;
+        field = value;
+        OnPropertyChanged(propertyName);
+        return true;
     }
 }

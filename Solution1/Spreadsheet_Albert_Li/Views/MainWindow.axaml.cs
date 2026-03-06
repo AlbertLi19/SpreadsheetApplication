@@ -22,8 +22,4 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             args.Row.Header = args.Row.Index + 1;
         };
     }
-    
-    
-    
-    
 }
