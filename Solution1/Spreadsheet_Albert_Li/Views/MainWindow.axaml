@@ -14,8 +14,10 @@
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainWindowViewModel/>
     </Design.DataContext>
-
-    <DataGrid Name="SpreadsheetDataGrid" HeadersVisibility="All" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" ItemsSource="{Binding SpreadsheetData}" RowHeaderWidth="40">
+        
+    <StackPanel>
+        <Button Command="{Binding ClickHandler}">Press me!</Button>
+        <DataGrid Name="SpreadsheetDataGrid" HeadersVisibility="All" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" ItemsSource="{Binding SpreadsheetData}" RowHeaderWidth="40">
         <DataGrid.Columns>
         </DataGrid.Columns>
         <DataGrid.Styles>
@@ -30,5 +32,5 @@
             </Style>
         </DataGrid.Styles>
     </DataGrid>
-    
+        </StackPanel>
 </Window>

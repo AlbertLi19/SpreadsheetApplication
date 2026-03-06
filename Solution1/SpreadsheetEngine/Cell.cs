@@ -26,7 +26,7 @@ public abstract class Cell : INotifyPropertyChanged
                 return;
             }
             this.text = value;
-            PropertyChanged(this, new PropertyChangedEventArgs(stringName));
+            PropertyChanged(this, new PropertyChangedEventArgs("Text"));
         }
     }
 
@@ -47,6 +47,7 @@ public abstract class Cell : INotifyPropertyChanged
     }
 
 
-    public event PropertyChangedEventHandler? PropertyChanged =  delegate { };
+    public event PropertyChangedEventHandler? PropertyChanged = delegate { };
+
 
 }

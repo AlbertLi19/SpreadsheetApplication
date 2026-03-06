@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using ReactiveUI.Avalonia;
 using Spreadsheet_Albert_Li.ViewModels;
 
@@ -21,5 +22,11 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         {
             args.Row.Header = args.Row.Index + 1;
         };
+    }
+
+
+    private void Button_OnClick(object? sender, RoutedEventArgs e)
+    {
+        
     }
 }
