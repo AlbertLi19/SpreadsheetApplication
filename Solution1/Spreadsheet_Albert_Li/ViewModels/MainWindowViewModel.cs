@@ -44,7 +44,7 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
         }
         for (int i = 0; i < 50; i++)
         {
-            this._spreadsheet.GetCell(i, 0).Text = "=B" + (i+1);
+            this._spreadsheet.GetCell(i, 0).Text = "=B" + (i+1).ToString();
         }
     }
 

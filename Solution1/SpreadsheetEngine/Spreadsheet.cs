@@ -60,8 +60,8 @@ public class Spreadsheet : INotifyPropertyChanged
         {
             return null;
         }
-        int rowIndex = cellName[0] - 'A';
-        int columnIndex = int.Parse(cellName.Substring(1)) - 1;
+        int columnIndex = cellName[0] - 'A';
+        int rowIndex = int.Parse(cellName.Substring(1)) - 1;
         return GetCell(rowIndex, columnIndex);
     }
 
