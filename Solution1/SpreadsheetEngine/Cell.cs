@@ -27,6 +27,7 @@ public abstract class Cell : INotifyPropertyChanged
             }
             this.text = value;
             PropertyChanged(this, new PropertyChangedEventArgs("Text"));
+            
         }
     }
 
@@ -43,7 +44,7 @@ public abstract class Cell : INotifyPropertyChanged
     public string Value
     {
         get { return this.value; }
-        internal set {this.Value = value; }
+        internal set {this.value = value; }
     }
 
 

@@ -18,19 +18,19 @@
     <StackPanel>
         <Button Command="{Binding ClickHandler}">Press me!</Button>
         <DataGrid Name="SpreadsheetDataGrid" HeadersVisibility="All" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" ItemsSource="{Binding SpreadsheetData}" RowHeaderWidth="40">
-        <DataGrid.Columns>
-        </DataGrid.Columns>
-        <DataGrid.Styles>
-            <!-- Add bottom lines to row headers -->
-            <Style Selector="DataGridRowHeader">
-                <Setter Property="AreSeparatorsVisible" Value="True" />
-            </Style>
-            <!-- Add bottom and right lines to grid cells-->
-            <Style Selector="DataGridCell /template/ ContentPresenter">
-                <Setter Property="BorderThickness" Value="0,0,1,1" />
-                <Setter Property="BorderBrush" Value="#33000000" />
-            </Style>
-        </DataGrid.Styles>
-    </DataGrid>
-        </StackPanel>
+            <DataGrid.Columns>
+            </DataGrid.Columns>
+            <DataGrid.Styles>
+                <!-- Add bottom lines to row headers -->
+                <Style Selector="DataGridRowHeader">
+                    <Setter Property="AreSeparatorsVisible" Value="True" />
+                </Style>
+                <!-- Add bottom and right lines to grid cells-->
+                <Style Selector="DataGridCell /template/ ContentPresenter">
+                    <Setter Property="BorderThickness" Value="0,0,1,1" />
+                    <Setter Property="BorderBrush" Value="#33000000" />
+                </Style>
+            </DataGrid.Styles>
+        </DataGrid>
+    </StackPanel>
 </Window>

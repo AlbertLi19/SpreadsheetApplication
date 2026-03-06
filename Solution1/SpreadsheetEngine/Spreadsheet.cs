@@ -35,9 +35,10 @@ public class Spreadsheet : INotifyPropertyChanged
             for (int j = 0; j < columnCount; j++)
             {
                 var newCell = new SpreadsheetCell(i, j);
-                newCell.Text = i.ToString() + ", " + j.ToString();
+                newCell.Text = "";
+                newCell.Value = "asdf";
                 Cells[i, j] = newCell;
-                newCell.PropertyChanged += this.PropertyChanged;
+                newCell.PropertyChanged += this.CellChangeHandler;
             }
         }
 
@@ -66,16 +67,28 @@ public class Spreadsheet : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public void CellChangeHandler(object sender, PropertyChangedEventArgs e)
+    private void CellChangeHandler(object? sender, PropertyChangedEventArgs e)
     {
+        if (sender is Cell c)
+        {
+            if (c.Text != null && c.Text.Length > 1 && c.Text[0] == '=')
+            {
+                Cell tempCell = this.GetCell(c.Text.Substring(1));
+                if (tempCell != null)
+                {
+                    c.Value = tempCell.Value;
+                }
+                else
+                {
+                    c.Value = c.Text;
+                }
+            }
+            else
+            {
+                c.Value = c.Text;
+            }
+        }
         this.PropertyChanged?.Invoke(this, e);
     }
-
-    /*
-    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-    {
-        this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
-    */
 
 }

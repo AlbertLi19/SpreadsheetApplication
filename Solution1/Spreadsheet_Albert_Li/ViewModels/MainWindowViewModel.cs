@@ -38,12 +38,10 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
             int column = rand.Next(0, 26);
             this._spreadsheet.GetCell(row, column).Text = "Hello World!";
         }
-
         for (int i = 0; i < 50; i++)
         {
             this._spreadsheet.GetCell(i, 1).Text = "This is Cell B" + (i + 1);
         }
-
         for (int i = 0; i < 50; i++)
         {
             this._spreadsheet.GetCell(i, 0).Text = "=B" + (i + 1);
@@ -65,7 +63,7 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
             dataGrid.Columns.Add(new DataGridTextColumn
             {
                 Header = (char)('A' + i),
-                Binding = new Binding($"Cells[{i}].Text"),
+                Binding = new Binding($"Cells[{i}].Value"),
             });
         }
     }
@@ -93,10 +91,7 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
 
     private void WindowPropertyChanged(object sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainWindowViewModel.SpreadsheetData))
-        {
-            
-        }
+        
     }
 
 
