@@ -16,10 +16,8 @@
     </Design.DataContext>
         
     <StackPanel>
-        <Button Command="{Binding ClickHandler}">Press me!</Button>
+        <Button Command="{Binding ClickHandler}">Perform Demo</Button>
         <DataGrid Name="SpreadsheetDataGrid" HeadersVisibility="All" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" ItemsSource="{Binding SpreadsheetData}" RowHeaderWidth="40">
-            <DataGrid.Columns>
-            </DataGrid.Columns>
             <DataGrid.Styles>
                 <!-- Add bottom lines to row headers -->
                 <Style Selector="DataGridRowHeader">

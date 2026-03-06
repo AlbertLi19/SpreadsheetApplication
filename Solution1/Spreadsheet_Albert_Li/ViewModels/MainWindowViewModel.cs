@@ -1,34 +1,52 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Data.Common;
-using Avalonia.Controls;
-using ReactiveUI;
-using System.IO;
-using System.Linq;
-using System.Reactive;
-using System.Threading;
-using Avalonia.Data;
-using Avalonia.Interactivity;
-using SpreadsheetEngine;
+﻿// <copyright file="MainWindowViewModel.cs" company="Albert Li, 11871844">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace Spreadsheet_Albert_Li.ViewModels;
 
+using System;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
+using Avalonia.Controls;
+using Avalonia.Data;
+using ReactiveUI;
+using SpreadsheetEngine;
+
+/// <summary>
+/// View Model.
+/// </summary>
 public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
 {
-    
-    private Spreadsheet _spreadsheet;
-    
+    private Spreadsheet spreadsheet;
+
     private ObservableCollection<CellRow> spreadsheetData;
 
-    public ObservableCollection<CellRow> SpreadsheetData
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
+    /// </summary>
+    public MainWindowViewModel()
     {
-        get { return spreadsheetData; }
-        set { this.RaiseAndSetIfChanged(ref spreadsheetData, value); }
+        this.Activator = new ViewModelActivator();
+        this.InitializeSpreadsheet();
+        this.spreadsheet.PropertyChanged += this.WindowPropertyChanged; // subscribe to spreadsheet change event
     }
 
-    
+    /// <summary>
+    /// Gets or sets ObservableCollection that holds a list of cell rows, each to be bound.
+    /// </summary>
+    public ObservableCollection<CellRow> SpreadsheetData
+    {
+        get => this.spreadsheetData;
+        set => this.RaiseAndSetIfChanged(ref this.spreadsheetData, value);
+    }
+
+    /// <inheritdoc/>
+    public ViewModelActivator Activator { get; }
+
+    /// <summary>
+    /// Demo to run once button clicked.
+    /// </summary>
     public void ClickHandler()
     {
         Random rand = new Random();
@@ -36,31 +54,30 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
         {
             int row = rand.Next(0, 50);
             int column = rand.Next(0, 26);
-            this._spreadsheet.GetCell(row, column).Text = "Hello World!";
+            this.spreadsheet.GetCell(row, column).Text = "Hello World!";
         }
+
         for (int i = 0; i < 50; i++)
         {
-            this._spreadsheet.GetCell(i, 1).Text = "This is Cell B" + (i + 1);
+            this.spreadsheet.GetCell(i, 1).Text = "This is Cell B" + (i + 1);
         }
+
         for (int i = 0; i < 50; i++)
         {
-            this._spreadsheet.GetCell(i, 0).Text = "=B" + (i+1).ToString();
+            this.spreadsheet.GetCell(i, 0).Text = "=B" + (i + 1).ToString();
         }
     }
 
-    public MainWindowViewModel()
-    {
-        this.Activator = new ViewModelActivator();
-        InitializeSpreadsheet();
-        _spreadsheet.PropertyChanged += this.WindowPropertyChanged; // subscribe to spreadsheet change event
-        //this.ClickHandler(this, null);
-    }
-
+    /// <summary>
+    /// Creates column headers and binds columns to cell values.
+    /// </summary>
+    /// <param name="dataGrid">GUI DataGrid.</param>
     public void InitializeDataGrid(DataGrid dataGrid)
     {
         for (int i = 0; i < 26; i++)
         {
-            dataGrid.Columns.Add(new DataGridTextColumn
+            dataGrid.Columns.Add(
+                new DataGridTextColumn
             {
                 Header = (char)('A' + i),
                 Binding = new Binding($"Cells[{i}].Value"),
@@ -68,33 +85,31 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
         }
     }
 
+    /// <summary>
+    /// Initializes spreadsheet by creating each individual cell.
+    /// </summary>
     public void InitializeSpreadsheet()
     {
-        const int rowCount = 50;
+        const int rowCount = 52; // the button ended up truncating the last 2 rows
         const int columnCount = 'Z' - 'A' + 1;
 
-        _spreadsheet = new Spreadsheet(rowCount, columnCount);
-        spreadsheetData = new ObservableCollection<CellRow>();
-        
-        
+        this.spreadsheet = new Spreadsheet(rowCount, columnCount);
+        this.spreadsheetData = new ObservableCollection<CellRow>();
+
         foreach (var rowIndex in Enumerable.Range(0, rowCount))
         {
             var row = new Cell[columnCount];
             foreach (var columnIndex in Enumerable.Range(0, columnCount))
             {
-                row[columnIndex] = _spreadsheet.Cells[rowIndex, columnIndex];
+                row[columnIndex] = this.spreadsheet.Cells[rowIndex, columnIndex];
             }
+
             var cellRow = new CellRow(row);
-            spreadsheetData.Add(cellRow);
+            this.spreadsheetData.Add(cellRow);
         }
     }
 
     private void WindowPropertyChanged(object sender, PropertyChangedEventArgs e)
     {
-        
     }
-
-
-
-    public ViewModelActivator Activator { get; }
 }

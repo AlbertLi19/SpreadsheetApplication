@@ -1,44 +1,60 @@
-﻿using System.ComponentModel;
-using System.Runtime.CompilerServices;
-using System.Text;
+﻿// <copyright file="Cell.cs" company="Albert Li, 11871844">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace SpreadsheetEngine;
 
+using System.ComponentModel;
+using System.Text;
+
+/// <summary>
+/// Represents one cell in the spreadsheet.
+/// </summary>
 public abstract class Cell : INotifyPropertyChanged
 {
-    protected string value;
+    /// <summary>
+    /// The calculated expression from Text.
+    /// </summary>
+    private string value;
 
-    private string stringName;
-    
-    public int rowIndex { get; }
-    
-    public int columnIndex { get; }
+    /// <summary>
+    /// Plain text of the cell, without calculations.
+    /// </summary>
+    private string text;
 
-    protected string text;
+    /// <summary>
+    /// Gets row index of the cell.
+    /// </summary>
+    public int RowIndex { get; }
 
+    /// <summary>
+    /// Gets column index of the cell.
+    /// </summary>
+    public int ColumnIndex { get; }
+
+    /// <summary>
+    /// Gets or sets plain text version of cell, only changing if the new text is different.
+    /// </summary>
     public string Text
     {
-        get { return this.text; }
+        get => this.text;
+
         set
         {
             if (this.text == value)
             {
                 return;
             }
+
             this.text = value;
-            PropertyChanged(this, new PropertyChangedEventArgs("Value"));
-            
+            this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
         }
     }
 
     protected Cell(int rowIndex, int columnIndex)
     {
-        this.rowIndex = rowIndex;
-        this.columnIndex = columnIndex;
-        var sb = new StringBuilder();
-        sb.Append(rowIndex + 'A');
-        sb.Append(columnIndex);
-        this.stringName = sb.ToString();
+        this.RowIndex = rowIndex;
+        this.ColumnIndex = columnIndex;
     }
 
     public string Value
