@@ -36,7 +36,7 @@ public class Spreadsheet : INotifyPropertyChanged
             {
                 var newCell = new SpreadsheetCell(i, j);
                 newCell.Text = "";
-                newCell.Value = "asdf";
+                newCell.Value = "";
                 Cells[i, j] = newCell;
                 newCell.PropertyChanged += this.CellChangeHandler;
             }
@@ -61,7 +61,7 @@ public class Spreadsheet : INotifyPropertyChanged
             return null;
         }
         int rowIndex = cellName[0] - 'A';
-        int columnIndex = int.Parse(cellName.Substring(1));
+        int columnIndex = int.Parse(cellName.Substring(1)) - 1;
         return GetCell(rowIndex, columnIndex);
     }
 
