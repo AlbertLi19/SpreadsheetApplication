@@ -4,7 +4,7 @@
 
 namespace SpreadsheetEngine;
 
-public abstract class Node
+internal abstract class Node
 {
     internal Node left;
 

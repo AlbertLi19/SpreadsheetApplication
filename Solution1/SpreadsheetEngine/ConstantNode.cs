@@ -4,7 +4,7 @@
 
 namespace SpreadsheetEngine;
 
-public class ConstantNode : Node
+internal class ConstantNode : Node
 {
     
 }

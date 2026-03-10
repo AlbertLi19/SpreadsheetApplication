@@ -4,7 +4,7 @@
 
 namespace SpreadsheetEngine;
 
-public class OperatorNode : Node
+internal class OperatorNode : Node
 {
     public enum OperatorType
     {

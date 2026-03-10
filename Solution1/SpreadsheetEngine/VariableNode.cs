@@ -4,7 +4,7 @@
 
 namespace SpreadsheetEngine;
 
-public class VariableNode : Node
+internal class VariableNode : Node
 {
     public string variableName;
 

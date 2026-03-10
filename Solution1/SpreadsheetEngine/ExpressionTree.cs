@@ -8,6 +8,10 @@ namespace SpreadsheetEngine;
 
 public class ExpressionTree
 {
+    private Node _root;
+
+    public Dictionary<string, double> variables { get; set; }
+    
     public ExpressionTree(string expression)
     {
         //TODO Implement this constructor to construct the tree from the specific expression
