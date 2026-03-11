@@ -7,6 +7,9 @@ namespace SpreadsheetEngine;
 internal class VariableNode : Node
 {
     public string variableName;
-
-    public double value;
+    
+    public VariableNode(string variableName) : base()
+    {
+        this.variableName = variableName;
+    }
 }

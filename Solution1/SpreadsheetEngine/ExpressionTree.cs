@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Linq.Expressions;
+using System.Text;
 
 namespace SpreadsheetEngine;
 
@@ -14,7 +15,8 @@ public class ExpressionTree
     
     public ExpressionTree(string expression)
     {
-        //TODO Implement this constructor to construct the tree from the specific expression
+        _root = RecursiveInitializeTree(expression, null);
+
     }
 
     public void SetVariable(string variableName, double variableValue)
@@ -27,6 +29,65 @@ public class ExpressionTree
         // TODO Implement this method with no parameters that evaluates the expression to a double
         // value
         return 0;
+    }
+
+    private Node RecursiveInitializeTree(string expression, Node? leftSubtree)
+    {
+        // if expression done
+        if (expression == null || expression == "")
+        {
+            return leftSubtree;
+        }
+
+        // if new number to be added
+        if (IsNumber(expression[0]))
+        {
+            StringBuilder sb = new StringBuilder();
+            int i = 0;
+
+            // keep counting while digits or a decimal point
+            // error checking needed down the line for multiple decimals
+            while (IsNumber(expression[i]) || expression[i] == '.')
+            {
+                sb.Append(expression[i]);
+            }
+
+            var newVariable = new ConstantNode(Convert.ToDouble(sb.ToString()));
+            return RecursiveInitializeTree(expression.Substring(i), newVariable);
+        }
+
+        // if new variable to be added
+        if (IsLetter(expression[0]))
+        {
+            StringBuilder sb = new StringBuilder();
+            int i = 0;
+            while (!IsOperator(expression[i]))
+            {
+                sb.Append(expression[i]);
+            }
+            var newVariable = new VariableNode(sb.ToString());
+            return RecursiveInitializeTree(expression.Substring(i), newVariable);
+        }
+        
+        // if multiplication/division operator
+        if (expression[0] == '*' || expression[0] == '/')
+
+        return null;
+    }
+
+    private bool IsNumber(char c)
+    {
+        return c >= '0' && c <= '9';
+    }
+
+    private bool IsLetter(char c)
+    {
+        return c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z';
+    }
+    
+    private bool IsOperator(char c)
+    {
+        return c == '*' || c == '/' || c == '+' || c == '-';
     }
     
 }
