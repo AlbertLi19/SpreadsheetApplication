@@ -13,4 +13,30 @@ internal class OperatorNode : Node
         Multiply,
         Divide,
     }
+    
+    public OperatorType Operator { get; }
+
+    public OperatorNode(char c) : base()
+    {
+        if (c == '+')
+        {
+            Operator = OperatorType.Add;
+        }
+        else if (c == '-')
+        {
+            Operator = OperatorType.Subtract;
+        }
+        else if (c == '*')
+        {
+            Operator = OperatorType.Multiply;
+        }
+        else if (c == '/')
+        {
+            Operator = OperatorType.Divide;
+        }
+        else
+        {
+            Operator = OperatorType.Add; // need another way to handle other operators
+        }
+    }
 }

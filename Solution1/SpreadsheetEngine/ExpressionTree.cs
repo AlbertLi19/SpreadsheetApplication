@@ -31,12 +31,12 @@ public class ExpressionTree
         return 0;
     }
 
-    private Node RecursiveInitializeTree(string expression, Node? leftSubtree)
+    private Node RecursiveInitializeTree(string expression, Node? tempRoot)
     {
         // if expression done
         if (expression == null || expression == "")
         {
-            return leftSubtree;
+            return tempRoot;
         }
 
         // if new number to be added
@@ -71,6 +71,29 @@ public class ExpressionTree
         
         // if multiplication/division operator
         if (expression[0] == '*' || expression[0] == '/')
+        {
+            // tempRoot cannot be null here or else two operands in a row
+            if (tempRoot == null)
+            {
+                throw new NullReferenceException();
+            }
+            
+            var newOperator = new OperatorNode(expression[0]);
+            newOperator.Left = tempRoot.Right;
+            newOperator.Right = RecursiveInitializeTree(expression.Substring(1), null);
+
+            tempRoot.Right = newOperator;
+            return tempRoot;
+        }
+
+        // if addition/subtraction operator
+        if (expression[0] == '+' || expression[0] == '-')
+        {
+            var newOperator = new OperatorNode(expression[0]);
+            newOperator.Left = tempRoot;
+            newOperator.Right = RecursiveInitializeTree(expression.Substring(1), null);
+            return newOperator;
+        }
 
         return null;
     }

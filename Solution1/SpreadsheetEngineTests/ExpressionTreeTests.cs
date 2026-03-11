@@ -37,6 +37,20 @@ public class ExpressionTreeTests
     }
     
     [Test]
+    public void NormalCaseMultiplyThenAdd()
+    {
+        ExpressionTree tree = new ExpressionTree("2*3+4+5");
+        Assert.That(tree.Evaluate(), Is.EqualTo(15));
+    }
+    
+    [Test]
+    public void NormalCaseAddThenMultiply()
+    {
+        ExpressionTree tree = new ExpressionTree("2+3+4*5");
+        Assert.That(tree.Evaluate(), Is.EqualTo(25));
+    }
+    
+    [Test]
     public void NormalCaseVariables()
     {
         ExpressionTree tree = new ExpressionTree("2+3+A2+a3");

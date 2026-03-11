@@ -6,7 +6,7 @@ namespace SpreadsheetEngine;
 
 internal abstract class Node
 {
-    internal Node left;
+    internal Node? Left { get; set; }
 
-    internal Node right;
+    internal Node? Right { get; set; }
 }
