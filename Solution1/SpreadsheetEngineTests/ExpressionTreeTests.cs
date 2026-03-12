@@ -3,9 +3,10 @@
 // </copyright>
 
 namespace SpreadsheetEngineTests;
+
+using NUnit.Framework;
 using SpreadsheetEngine;
 
-[TestFixture]
 public class ExpressionTreeTests
 {
     [Test]
@@ -32,9 +33,18 @@ public class ExpressionTreeTests
     [Test]
     public void NormalCaseMultipleOperands()
     {
-        ExpressionTree tree = new ExpressionTree("2+3+4+5");
-        Assert.That(tree.Evaluate(), Is.EqualTo(14));
+        ExpressionTree tree = new ExpressionTree("2-3-4-5");
+        Assert.That(tree.Evaluate(), Is.EqualTo(-10));
     }
+    
+    [Test]
+    public void NormalCaseMultipleMultiplyOperands()
+    {
+        ExpressionTree tree = new ExpressionTree("16/8/2");
+        Assert.That(tree.Evaluate(), Is.EqualTo(1));
+    }
+    
+    
     
     [Test]
     public void NormalCaseMultiplyThenAdd()
@@ -85,4 +95,15 @@ public class ExpressionTreeTests
             tree.Evaluate();
         });
     }
+    
+    [Test]
+    public void ExceptionalCaseMissingVariablel()
+    {
+        ExpressionTree tree = new ExpressionTree("2+A");
+        Assert.Throws<Exception>(() =>
+        {
+            tree.Evaluate();
+        });
+    }
+    
 }
