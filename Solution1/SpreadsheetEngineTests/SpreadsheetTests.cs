@@ -67,8 +67,8 @@ public class SpreadsheetTests
     public void NormalCaseGetCellName()
     {
         Spreadsheet spreadsheet = new Spreadsheet(10, 10);
-        Assert.That(spreadsheet.GetCell("B5").RowIndex == 1);
-        Assert.That(spreadsheet.GetCell("B5").ColumnIndex == 5);
+        Assert.That(spreadsheet.GetCell("B5").RowIndex == 4);
+        Assert.That(spreadsheet.GetCell("B5").ColumnIndex == 1);
     }
 
     /// <summary>
@@ -78,8 +78,8 @@ public class SpreadsheetTests
     public void EdgeCaseGetCellName()
     {
         Spreadsheet spreadsheet = new Spreadsheet(10, 10);
-        Assert.That(spreadsheet.GetCell("A0").RowIndex == 0);
-        Assert.That(spreadsheet.GetCell("A0").ColumnIndex == 0);
+        Assert.That(spreadsheet.GetCell("A1").RowIndex == 0);
+        Assert.That(spreadsheet.GetCell("A1").ColumnIndex == 0);
     }
 
     /// <summary>

@@ -12,6 +12,22 @@ using System.Runtime.CompilerServices;
 /// </summary>
 public class Spreadsheet : INotifyPropertyChanged
 {
+    /// <summary>
+    /// Cell for spreadsheet, inherits Cell.
+    /// </summary>
+    private class SpreadsheetCell : Cell
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SpreadsheetCell"/> class.
+        /// </summary>
+        /// <param name="rowIndex">Index of the row in the spreadsheet for the cell.</param>
+        /// <param name="columnIndex">Index of the column in the spreadsheet for the cell.</param>
+        public SpreadsheetCell(int rowIndex, int columnIndex)
+            : base(rowIndex, columnIndex)
+        {
+        }
+    }
+    
     private Cell[,] cells;
 
     private int columnCount;
