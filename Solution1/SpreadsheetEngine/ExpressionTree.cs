@@ -9,6 +9,12 @@ namespace SpreadsheetEngine;
 
 public class ExpressionTree
 {
+    public string ExpressionString
+    {
+        get;
+        set;
+    }
+
     private abstract class Node
     {
 
@@ -36,6 +42,20 @@ public class ExpressionTree
 
         public Node Left { get; set; }
         public Node Right { get; set; }
+
+        public int OperatorPrecedence()
+        {
+            if (Operator == '*' || Operator == '/')
+            {
+                return 2;
+            }
+            else if (Operator == '+' || Operator == '-')
+            {
+                return 1;
+            }
+
+            return 0;
+        }
     }
     
     private Node _root;
@@ -44,7 +64,9 @@ public class ExpressionTree
     
     public ExpressionTree(string expression)
     {
-        _root = RecursiveInitializeTree(expression, null);
+        ExpressionString = expression;
+        _root = InitializeTree(expression);
+        //InitializeTree(expression);
         variables = new Dictionary<string, double>();
     }
 
@@ -109,6 +131,68 @@ public class ExpressionTree
         return 0;
     }
 
+    private Node InitializeTree(string expression)
+    {
+        int i = 0;
+        Node root = null;
+        while (i < expression.Length)
+        {
+            if (IsNumber(expression[i]))
+            {
+                StringBuilder sb = new StringBuilder();
+                while (i < expression.Length && IsNumber(expression[i]))
+                {
+                    sb.Append(expression[i]);
+                    i++;
+                }
+                var newConstant = new ConstantNode();
+                newConstant.Value = Convert.ToDouble(sb.ToString());
+                if (root == null)
+                {
+                    root = newConstant;
+                }
+                else
+                {
+                    if (root is OperatorNode opNode)
+                    {
+                        ((OperatorNode)root).Right = newConstant; // will throw exception if not operator
+                    }
+                }
+            }
+            else if (IsLetter(expression[i]))
+            {
+                StringBuilder sb = new StringBuilder();
+                while (i < expression.Length && !IsOperator(expression[i]))
+                {
+                    sb.Append(expression[i]);
+                    i++;
+                }
+                var newVariable = new VariableNode();
+                newVariable.VariableName = sb.ToString();
+                if (root == null)
+                {
+                    root = newVariable;
+                }
+                else
+                {
+                    if (root is OperatorNode opNode)
+                    {
+                        ((OperatorNode)root).Right = newVariable; // will throw exception if not operator
+                    }
+                }
+            }
+            else
+            {
+                OperatorNode opNode = new OperatorNode(expression[i]);
+                opNode.Left = root;
+                root = opNode;
+                i++;
+            }
+
+        }
+        return root;
+    }
+
     private Node RecursiveInitializeTree(string expression, Node? tempRoot)
     {
         // if expression done
@@ -133,7 +217,16 @@ public class ExpressionTree
 
             var newVariable = new ConstantNode();
             newVariable.Value = Convert.ToDouble(sb.ToString());
-            return RecursiveInitializeTree(expression.Substring(i), newVariable);
+            if (tempRoot == null)
+            {
+                tempRoot = newVariable;
+            }
+            else if (tempRoot is OperatorNode opNode)
+            {
+                opNode.Right = newVariable;
+            }
+            
+            return RecursiveInitializeTree(expression.Substring(i), tempRoot);
         }
 
         // if new variable to be added
@@ -148,36 +241,26 @@ public class ExpressionTree
             }
             var newVariable = new VariableNode();
             newVariable.VariableName = sb.ToString();
-            return RecursiveInitializeTree(expression.Substring(i), newVariable);
+            if (tempRoot == null)
+            {
+                tempRoot = newVariable;
+            }
+            else if (tempRoot is OperatorNode opNode)
+            {
+                opNode.Right = newVariable;
+            }
+            return RecursiveInitializeTree(expression.Substring(i), tempRoot);
         }
         
-        // if multiplication/division operator
-        if (expression[0] == '*' || expression[0] == '/')
+        // therefore here deal with operator
+        if (tempRoot is OperatorNode opRoot)
         {
-            var newOperator = new OperatorNode(expression[0]);
-            if (tempRoot is OperatorNode opNode)
-            {
-                newOperator.Left = opNode.Right;
-                newOperator.Right = RecursiveInitializeTree(expression.Substring(1), null);
-                opNode.Right = newOperator;
-                return tempRoot;
-            }
-            
-            // else no prior operation, root is a value
-            newOperator.Left = tempRoot;
-            newOperator.Right = RecursiveInitializeTree(expression.Substring(1), null);
-            return newOperator;
+            var newOp = new OperatorNode(expression[0]);
+            newOp.Left = tempRoot;
+            newOp.Right = RecursiveInitializeTree(expression.Substring(1), null);
+            return newOp;
         }
-
-        // if addition/subtraction operator
-        if (expression[0] == '+' || expression[0] == '-')
-        {
-            var newOperator = new OperatorNode(expression[0]);
-            newOperator.Left = tempRoot;
-            newOperator.Right = RecursiveInitializeTree(expression.Substring(1), null);
-            return newOperator;
-        }
-
+        
         return null;
     }
 

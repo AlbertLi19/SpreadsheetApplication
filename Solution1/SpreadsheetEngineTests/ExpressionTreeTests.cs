@@ -54,6 +54,14 @@ public class ExpressionTreeTests
     }
     
     [Test]
+    public void Test()
+    {
+        ExpressionTree tree = new ExpressionTree("2-3+4+5");
+        Assert.That(tree.Evaluate(), Is.EqualTo(8));
+    }
+
+    
+    [Test]
     public void NormalCaseAddThenMultiply()
     {
         ExpressionTree tree = new ExpressionTree("2+3+4*5");
