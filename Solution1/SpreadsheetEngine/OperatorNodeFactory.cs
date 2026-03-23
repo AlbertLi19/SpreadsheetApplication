@@ -10,19 +10,44 @@ internal class OperatorNodeFactory
     {
         public override double Evaluate()
         {
-            return 0;
+            return this.Left.Evaluate() + this.Right.Evaluate();
         }
     
         internal AddOperatorNode()
         {
         }
     }
+
+    internal OperatorNode CreateOperatorNode(char c)
+    {
+        if (c == '+')
+        {
+            return new AddOperatorNode();
+        }
+
+        if (c == '-')
+        {
+            return new SubtractOperatorNode();
+        }
+
+        if (c == '*')
+        {
+            return new MultiplyOperatorNode();
+        }
+
+        if (c == '/')
+        {
+            return new DivideOperatorNode();
+        }
+
+        return null;
+    }
     
     internal class SubtractOperatorNode : OperatorNode
     {
         public override double Evaluate()
         {
-            return 0;
+            return this.Left.Evaluate() - this.Right.Evaluate();
         }
     
         internal SubtractOperatorNode()
@@ -34,7 +59,7 @@ internal class OperatorNodeFactory
     {
         public override double Evaluate()
         {
-            return 0;
+            return this.Left.Evaluate() * this.Right.Evaluate();
         }
     
         internal MultiplyOperatorNode()
@@ -46,7 +71,7 @@ internal class OperatorNodeFactory
     {
         public override double Evaluate()
         {
-            return 0;
+            return this.Left.Evaluate() / this.Right.Evaluate();
         }
     
         internal DivideOperatorNode()

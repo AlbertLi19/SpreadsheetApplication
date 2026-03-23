@@ -10,10 +10,18 @@ namespace SpreadsheetEngine;
 /// </summary>
 internal class VariableNode : Node
 {
+    private Dictionary<string, double> Dict { get; }
+
     public string VariableName { get; set; }
 
     public override double Evaluate()
     {
         return 0;
+    }
+
+    public VariableNode(Dictionary<string, double> dict, string variableName)
+    {
+        this.Dict = dict;
+        this.VariableName = variableName;
     }
 }

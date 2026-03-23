@@ -60,7 +60,7 @@ public class ExpressionTree
     /// <returns>Returns expression value as double.</returns>
     public double Evaluate()
     {
-        return this.RecursiveEvaluate(this.root);
+        return this.root.Evaluate();
     }
 
     /// <summary>
@@ -177,16 +177,16 @@ public class ExpressionTree
             {
                 while (stack.Count > 0 && stack.Peek() != "(")
                 {
-                    postfix += stack.Pop();
+                    postfix += stack.Pop(); // print from the stack till the matching bracket is found
                 }
 
-                stack.Pop();
+                stack.Pop(); // discard the left paren
             }
             else
             {
                 while (stack.Count > 0 && stack.Peek() != "(" && (Precedence(stack.Peek()) > Precedence(expression[i]) || (Precedence(stack.Peek()) == Precedence(expression[i]) && !IsRightAssociative(expression[i]))))
                 {
-                    postfix += stack.Pop();
+                    postfix += stack.Pop(); // done parsing, pop and print all from stack
                 }
                 stack.Push(c.ToString());
             }

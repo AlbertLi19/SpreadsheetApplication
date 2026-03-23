@@ -10,10 +10,17 @@ namespace SpreadsheetEngine;
 /// </summary>
 internal class ConstantNode : Node
 {
-    public double Value { get; set; }
+    internal double Value { get; set; }
 
     public override double Evaluate()
     {
         return 0;
     }
+
+    internal ConstantNode(double value)
+    {
+        this.Value = value;
+    }
+    
+    
 }
