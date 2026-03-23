@@ -71,7 +71,47 @@ public class ExpressionTreeTests
         ExpressionTree tree = new ExpressionTree("16/8/2");
         Assert.That(tree.Evaluate(), Is.EqualTo(1));
     }
+    
+    /// <summary>
+    /// Multiple divide.
+    /// </summary>
+    [Test]
+    public void NormalCaseAddThenMultiply()
+    {
+        ExpressionTree tree = new ExpressionTree("2+3*4");
+        Assert.That(tree.Evaluate(), Is.EqualTo(14));
+    }
 
+    /// <summary>
+    /// Multiple divide.
+    /// </summary>
+    [Test]
+    public void NormalCaseMultiplyThenAdd()
+    {
+        ExpressionTree tree = new ExpressionTree("2*3+4");
+        Assert.That(tree.Evaluate(), Is.EqualTo(10));
+    }
+    
+    /// <summary>
+    /// Multiple divide.
+    /// </summary>
+    [Test]
+    public void NormalCaseParen()
+    {
+        ExpressionTree tree = new ExpressionTree("((2+3)*4+7)/(4-1)");
+        Assert.That(tree.Evaluate(), Is.EqualTo(9));
+    }
+    
+    /// <summary>
+    /// Multiple divide.
+    /// </summary>
+    [Test]
+    public void NormalCaseAddAndSubtract()
+    {
+        ExpressionTree tree = new ExpressionTree("2+3-4+5-6+7-8+9");
+        Assert.That(tree.Evaluate(), Is.EqualTo(9));
+    }
+    
     /*
     [Test]
     public void NormalCaseMultiplyThenAdd()
