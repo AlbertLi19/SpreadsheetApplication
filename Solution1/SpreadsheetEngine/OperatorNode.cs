@@ -10,13 +10,6 @@ namespace SpreadsheetEngine;
 /// </summary>
 internal abstract class OperatorNode : Node
 {
-    internal OperatorNode(char c)
-    {
-        this.Operator = c;
-        this.Left = this.Right = null;
-    }
-
-    public char Operator { get; set; }
 
     /// <summary>
     /// Gets or sets left child.
@@ -28,6 +21,7 @@ internal abstract class OperatorNode : Node
     /// </summary>
     public Node? Right { get; set; }
 
+    /*
     /// <summary>
     /// Method to compare order of operations.
     /// </summary>
@@ -45,6 +39,7 @@ internal abstract class OperatorNode : Node
 
         return 0;
     }
+    */
 
     public override double Evaluate()
     {
