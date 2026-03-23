@@ -72,6 +72,22 @@ public class ExpressionTree
         this.root = this.InitializeTreeHelper(expression);
     }
 
+    private int Precedence(char c)
+    {
+        if (c == '*' || c == '/')
+        {
+            return 2;
+        }
+
+        if (c == '+' || c == '-')
+        {
+            return 1;
+        }
+
+        return 0;
+    }
+
+    
     /// <summary>
     /// Helper function to help calculate expression, by calculating each of the two subtrees.
     /// </summary>
@@ -79,6 +95,7 @@ public class ExpressionTree
     /// <returns>Returns value of subexpression as double.</returns>
     private double RecursiveEvaluate(Node tempRoot)
     {
+        /*
         if (tempRoot == null)
         {
             return 0;
@@ -119,6 +136,72 @@ public class ExpressionTree
         }
 
         return 0;
+        */
+        return 0;
+    }
+
+    private string ToPostfix(string expression)
+    {
+        Stack<string> stack = new Stack<string>();
+        string postfix = "";
+        for (int i = 0; i < expression.Length; i++)
+        {
+            char c = expression[i];
+            if (IsNumber(c) || IsLetter(c))
+            {
+                string tempString = "";
+                while (i < expression.Length && (IsNumber(expression[i]) || IsLetter(expression[i])))
+                {
+                    tempString += expression[i];
+                    i++;
+                }
+
+                i--; // we need to go back one index to the last index of the variable/constant
+                postfix += tempString;
+            }
+            else if (c == '(')
+            {
+                stack.Push(c.ToString());
+            }
+            else if (c == ')')
+            {
+                while (stack.Count > 0 && stack.Peek() != "(")
+                {
+                    postfix += stack.Pop();
+                }
+
+                stack.Pop();
+            }
+            else
+            {
+                while (stack.Count > 0 && stack.Peek() != "(" && Precedence(stack.Peek()) >= Precedence(expression[i]))
+                {
+                    postfix += stack.Pop();
+                }
+                stack.Push(c.ToString());
+            }
+        }
+
+        while (stack.Count > 0)
+        {
+            postfix += stack.Pop();
+        }
+        return postfix;
+    }
+
+    private int Precedence(string c)
+    {
+        if (c == "+" || c == "-")
+        {
+            return 1;
+        }
+
+        if (c == "*" || c == "/")
+        {
+            return 2;
+        }
+
+        return 0;
     }
 
     /// <summary>
@@ -128,6 +211,7 @@ public class ExpressionTree
     /// <returns>Returns the root node of the initialized tree.</returns>
     private Node InitializeTreeHelper(string expression)
     {
+        /*
         int i = 0;
         Node newRoot = null;
         while (i < expression.Length)
@@ -188,6 +272,8 @@ public class ExpressionTree
         }
 
         return newRoot;
+        */
+        return null;
     }
 
     /// <summary>
