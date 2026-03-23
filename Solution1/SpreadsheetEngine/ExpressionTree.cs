@@ -72,8 +72,18 @@ public class ExpressionTree
         this.root = this.InitializeTreeHelper(expression);
     }
 
+    private bool IsRightAssociative(char c)
+    {
+        return c == '^';
+    }
+
     private int Precedence(char c)
     {
+        if (c == '^')
+        {
+            return 3;
+        }
+        
         if (c == '*' || c == '/')
         {
             return 2;
@@ -174,7 +184,7 @@ public class ExpressionTree
             }
             else
             {
-                while (stack.Count > 0 && stack.Peek() != "(" && Precedence(stack.Peek()) >= Precedence(expression[i]))
+                while (stack.Count > 0 && stack.Peek() != "(" && (Precedence(stack.Peek()) > Precedence(expression[i]) || (Precedence(stack.Peek()) == Precedence(expression[i]) && !IsRightAssociative(expression[i]))))
                 {
                     postfix += stack.Pop();
                 }
@@ -199,6 +209,11 @@ public class ExpressionTree
         if (c == "*" || c == "/")
         {
             return 2;
+        }
+
+        if (c == "^")
+        {
+            return 3;
         }
 
         return 0;
