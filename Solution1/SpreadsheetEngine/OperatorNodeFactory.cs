@@ -13,31 +13,33 @@ internal class OperatorNodeFactory
             return this.Left.Evaluate() + this.Right.Evaluate();
         }
     
-        internal AddOperatorNode()
+        internal AddOperatorNode(Node left, Node right)
         {
+            this.Left = left;
+            this.Right = right;
         }
     }
 
-    internal OperatorNode CreateOperatorNode(char c)
+    internal OperatorNode CreateOperatorNode(char c, Node left, Node right)
     {
         if (c == '+')
         {
-            return new AddOperatorNode();
+            return new AddOperatorNode(left, right);
         }
 
         if (c == '-')
         {
-            return new SubtractOperatorNode();
+            return new SubtractOperatorNode(left, right);
         }
 
         if (c == '*')
         {
-            return new MultiplyOperatorNode();
+            return new MultiplyOperatorNode(left, right);
         }
 
         if (c == '/')
         {
-            return new DivideOperatorNode();
+            return new DivideOperatorNode(left, right);
         }
 
         return null;
@@ -50,8 +52,10 @@ internal class OperatorNodeFactory
             return this.Left.Evaluate() - this.Right.Evaluate();
         }
     
-        internal SubtractOperatorNode()
+        internal SubtractOperatorNode(Node left, Node right)
         {
+            this.Left = left;
+            this.Right = right;
         }
     }
     
@@ -62,8 +66,10 @@ internal class OperatorNodeFactory
             return this.Left.Evaluate() * this.Right.Evaluate();
         }
     
-        internal MultiplyOperatorNode()
+        internal MultiplyOperatorNode(Node left, Node right)
         {
+            this.Left = left;
+            this.Right = right;
         }
     }
     
@@ -74,8 +80,10 @@ internal class OperatorNodeFactory
             return this.Left.Evaluate() / this.Right.Evaluate();
         }
     
-        internal DivideOperatorNode()
+        internal DivideOperatorNode(Node left, Node right)
         {
+            this.Left = left;
+            this.Right = right;
         }
     }
     

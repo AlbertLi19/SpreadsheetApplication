@@ -16,6 +16,8 @@ public class ExpressionTree
     /// </summary>
     private Node root;
 
+    private OperatorNodeFactory nodeFactory;
+    
     /// <summary>
     /// Initializes a new instance of the <see cref="ExpressionTree"/> class.
     /// </summary>
@@ -25,6 +27,7 @@ public class ExpressionTree
         this.ExpressionString = expression;
         this.Initialize(expression);
         this.Variables = new Dictionary<string, double>();
+        this.nodeFactory = new OperatorNodeFactory();
     }
 
     /// <summary>
@@ -226,9 +229,9 @@ public class ExpressionTree
     /// <returns>Returns the root node of the initialized tree.</returns>
     private Node InitializeTreeHelper(string expression)
     {
-        /*
+        
         int i = 0;
-        Node newRoot = null;
+        Stack<Node> stack = new Stack<Node>();
         while (i < expression.Length)
         {
             if (this.IsNumber(expression[i]))
@@ -240,19 +243,8 @@ public class ExpressionTree
                     i++;
                 }
 
-                var newConstant = new ConstantNode();
-                newConstant.Value = Convert.ToDouble(sb.ToString());
-                if (newRoot == null)
-                {
-                    newRoot = newConstant;
-                }
-                else
-                {
-                    if (newRoot is OperatorNode opNode)
-                    {
-                        ((OperatorNode)newRoot).Right = newConstant; // will throw exception if not operator
-                    }
-                }
+                var newConstant = new ConstantNode(Convert.ToDouble(sb.ToString()));
+                stack.Push(newConstant);
             }
             else if (this.IsLetter(expression[i]))
             {
@@ -263,32 +255,20 @@ public class ExpressionTree
                     i++;
                 }
 
-                var newVariable = new VariableNode();
-                newVariable.VariableName = sb.ToString();
-                if (newRoot == null)
-                {
-                    newRoot = newVariable;
-                }
-                else
-                {
-                    if (newRoot is OperatorNode opNode)
-                    {
-                        ((OperatorNode)newRoot).Right = newVariable; // will throw exception if not operator
-                    }
-                }
+                var newVariable = new VariableNode(this.Variables, sb.ToString());
+                stack.Push(newVariable);
             }
-            else
+            else // operator
             {
-                OperatorNode opNode = new OperatorNode(expression[i]);
-                opNode.Left = newRoot;
-                newRoot = opNode;
+                Node tempRight = stack.Pop();
+                Node tempLeft = stack.Pop();
+                OperatorNode opNode = this.nodeFactory.CreateOperatorNode(expression[i], tempLeft, tempRight);
+                stack.Push(opNode);
                 i++;
             }
         }
 
-        return newRoot;
-        */
-        return null;
+        return stack.Pop();
     }
 
     /// <summary>
