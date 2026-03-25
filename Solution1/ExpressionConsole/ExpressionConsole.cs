@@ -19,6 +19,17 @@ public static class ExpressionConsole
         Run();
     }
 
+    private static string Menu(ExpressionTree expressionTree)
+    {
+        Console.WriteLine("Menu (Current expression: " + expressionTree.ExpressionString + ")");
+        Console.WriteLine(" 1: Enter a new expression");
+        Console.WriteLine(" 2: Set a variable name");
+        Console.WriteLine(" 3: Evaluate tree");
+        Console.WriteLine(" 4: Quit");
+        string input = Console.ReadLine();
+        return input;
+    }
+
     /// <summary>
     /// Helper method to run console app.
     /// </summary>
@@ -27,12 +38,7 @@ public static class ExpressionConsole
         ExpressionTree expressionTree = new ExpressionTree(string.Empty);
         while (true)
         {
-            Console.WriteLine("Menu (Current expression: " + expressionTree.ExpressionString + ")");
-            Console.WriteLine(" 1: Enter a new expression");
-            Console.WriteLine(" 2: Set a variable name");
-            Console.WriteLine(" 3: Evaluate tree");
-            Console.WriteLine(" 4: Quit");
-            string input = Console.ReadLine();
+            string input = Menu(expressionTree);
             if (input == "1")
             {
                 Console.Write("Enter new expression: ");
