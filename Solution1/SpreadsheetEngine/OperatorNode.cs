@@ -14,12 +14,12 @@ internal abstract class OperatorNode : Node
     /// <summary>
     /// Gets or sets left child.
     /// </summary>
-    public Node? Left { get; set; }
+    protected Node? Left { get; set; }
 
     /// <summary>
     /// Gets or sets right child.
     /// </summary>
-    public Node? Right { get; set; }
+    protected Node? Right { get; set; }
 
     /*
     /// <summary>
