@@ -48,8 +48,8 @@ public class ExpressionTreeTests
     [Test]
     public void NormalCaseMultipleOperands()
     {
-        ExpressionTree tree = new ExpressionTree("2-3-4-5");
-        Assert.That(tree.Evaluate(), Is.EqualTo(-10));
+        ExpressionTree tree = new ExpressionTree("2+3-4-5");
+        Assert.That(tree.Evaluate(), Is.EqualTo(-4));
     }
 
     /// <summary>
@@ -96,6 +96,19 @@ public class ExpressionTreeTests
     /// Multiple divide.
     /// </summary>
     [Test]
+    public void NormalCaseClearVariable()
+    {
+        ExpressionTree tree = new ExpressionTree("a");
+        tree.SetVariable("a", 2);
+        tree.Initialize("a");
+        tree.SetVariable("a", 3);
+        Assert.That(tree.Evaluate(), Is.EqualTo(3));
+    }
+    
+    /// <summary>
+    /// Multiple divide.
+    /// </summary>
+    [Test]
     public void NormalCaseParen()
     {
         ExpressionTree tree = new ExpressionTree("((2+3)*4+7)/(4-1)");
@@ -111,23 +124,6 @@ public class ExpressionTreeTests
         ExpressionTree tree = new ExpressionTree("2+3-4+5-6+7-8+9");
         Assert.That(tree.Evaluate(), Is.EqualTo(9));
     }
-    
-    /*
-    [Test]
-    public void NormalCaseMultiplyThenAdd()
-    {
-        ExpressionTree tree = new ExpressionTree("2*3+4+5");
-        Assert.That(tree.Evaluate(), Is.EqualTo(15));
-    }
-
-
-    [Test]
-    public void NormalCaseAddThenMultiply()
-    {
-        ExpressionTree tree = new ExpressionTree("2+3+4*5");
-        Assert.That(tree.Evaluate(), Is.EqualTo(25));
-    }
-    */
 
     /// <summary>
     /// Test case for variable names, including with upper and lowercase and numbers in variable names.
