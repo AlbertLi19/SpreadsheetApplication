@@ -24,10 +24,11 @@ public class ExpressionTree
     /// <param name="expression">String of expression to be calculated.</param>
     public ExpressionTree(string expression)
     {
-        this.ExpressionString = expression;
         
-        this.Initialize(this.ToPostfix(expression));
         this.nodeFactory = new OperatorNodeFactory();
+        this.ExpressionString = expression;
+        this.Variables = new Dictionary<string, double>();
+        this.Initialize(this.ToPostfix(expression));
     }
 
     /// <summary>
@@ -77,7 +78,7 @@ public class ExpressionTree
     public void Initialize(string expression)
     {
         this.root = this.InitializeTreeHelper(expression);
-        this.Variables = new Dictionary<string, double>();
+        this.Variables.Clear();
     }
 
     private bool IsRightAssociative(char c)
@@ -102,59 +103,6 @@ public class ExpressionTree
             return 1;
         }
 
-        return 0;
-    }
-
-    
-    /// <summary>
-    /// Helper function to help calculate expression, by calculating each of the two subtrees.
-    /// </summary>
-    /// <param name="tempRoot">Head of subtree.</param>
-    /// <returns>Returns value of subexpression as double.</returns>
-    private double RecursiveEvaluate(Node tempRoot)
-    {
-        /*
-        if (tempRoot == null)
-        {
-            return 0;
-        }
-
-        if (tempRoot is OperatorNode opNode) // so has two children
-        {
-            double leftVal = this.RecursiveEvaluate(opNode.Left);
-            double rightVal = this.RecursiveEvaluate(opNode.Right);
-            if (opNode.Operator == '+')
-            {
-                return leftVal + rightVal;
-            }
-            else if (opNode.Operator == '-')
-            {
-                return leftVal - rightVal;
-            }
-            else if (opNode.Operator == '*')
-            {
-                return leftVal * rightVal;
-            }
-            else if (opNode.Operator == '/')
-            {
-                return leftVal / rightVal;
-            }
-        }
-        else if (tempRoot is VariableNode varNode)
-        {
-            string varName = varNode.VariableName;
-            if (this.Variables.ContainsKey(varName))
-            {
-                return this.Variables[varName];
-            }
-        }
-        else if (tempRoot is ConstantNode constNode)
-        {
-            return constNode.Value;
-        }
-
-        return 0;
-        */
         return 0;
     }
 
@@ -256,10 +204,14 @@ public class ExpressionTree
         Stack<Node> stack = new Stack<Node>();
         while (i < expression.Length)
         {
+            if (expression[i] == ' ') // skip the space between operators/operands
+            {
+                i++;
+            }
             if (this.IsNumber(expression[i]))
             {
                 StringBuilder sb = new StringBuilder();
-                while (i < expression.Length && (this.IsNumber(expression[i]) || expression[i] == '.'))
+                while (i < expression.Length && expression[i] != ' ') // read until reached space
                 {
                     sb.Append(expression[i]);
                     i++;
@@ -271,7 +223,7 @@ public class ExpressionTree
             else if (this.IsLetter(expression[i]))
             {
                 StringBuilder sb = new StringBuilder();
-                while (i < expression.Length && !this.IsOperator(expression[i]))
+                while (i < expression.Length && expression[i] != ' ') // read until reached space
                 {
                     sb.Append(expression[i]);
                     i++;
@@ -290,7 +242,7 @@ public class ExpressionTree
             }
         }
 
-        return null;
+        return stack.Pop();
     }
 
     /// <summary>

@@ -14,7 +14,7 @@ internal class ConstantNode : Node
 
     public override double Evaluate()
     {
-        return 0;
+        return Value;
     }
 
     internal ConstantNode(double value)

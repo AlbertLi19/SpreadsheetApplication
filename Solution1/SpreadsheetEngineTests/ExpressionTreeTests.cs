@@ -122,7 +122,7 @@ public class ExpressionTreeTests
     public void NormalCaseAddAndSubtract()
     {
         ExpressionTree tree = new ExpressionTree("2+3-4+5-6+7-8+9");
-        Assert.That(tree.Evaluate(), Is.EqualTo(9));
+        Assert.That(tree.Evaluate(), Is.EqualTo(8));
     }
 
     /// <summary>

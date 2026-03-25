@@ -41,8 +41,5 @@ internal abstract class OperatorNode : Node
     }
     */
 
-    public override double Evaluate()
-    {
-        return 0;
-    }
+    public abstract override double Evaluate();
 }
