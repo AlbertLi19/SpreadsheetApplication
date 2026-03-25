@@ -25,7 +25,8 @@ public class ExpressionTree
     public ExpressionTree(string expression)
     {
         this.ExpressionString = expression;
-        this.Initialize(expression);
+        
+        this.Initialize(this.ToPostfix(expression));
         this.Variables = new Dictionary<string, double>();
         this.nodeFactory = new OperatorNodeFactory();
     }
@@ -153,23 +154,37 @@ public class ExpressionTree
         return 0;
     }
 
-    private string ToPostfix(string expression)
+    public string ToPostfix(string expression)
     {
         Stack<string> stack = new Stack<string>();
         string postfix = "";
         for (int i = 0; i < expression.Length; i++)
         {
             char c = expression[i];
-            if (IsNumber(c) || IsLetter(c))
+            if (IsNumber(c))
             {
                 string tempString = "";
-                while (i < expression.Length && (IsNumber(expression[i]) || IsLetter(expression[i])))
+                while (i < expression.Length && (IsNumber(expression[i]) || expression[i] == '.'))
                 {
                     tempString += expression[i];
                     i++;
                 }
 
                 i--; // we need to go back one index to the last index of the variable/constant
+                postfix += " ";
+                postfix += tempString;
+            }
+            else if (IsLetter(c))
+            {
+                string tempString = "";
+                while (i < expression.Length && (IsLetter(expression[i]) || IsNumber(expression[i])))
+                {
+                    tempString += expression[i];
+                    i++;
+                }
+
+                i--; // we need to go back one index to the last index of the variable/constant
+                postfix += " ";
                 postfix += tempString;
             }
             else if (c == '(')
@@ -180,6 +195,7 @@ public class ExpressionTree
             {
                 while (stack.Count > 0 && stack.Peek() != "(")
                 {
+                    postfix += " ";
                     postfix += stack.Pop(); // print from the stack till the matching bracket is found
                 }
 
@@ -189,6 +205,7 @@ public class ExpressionTree
             {
                 while (stack.Count > 0 && stack.Peek() != "(" && (Precedence(stack.Peek()) > Precedence(expression[i]) || (Precedence(stack.Peek()) == Precedence(expression[i]) && !IsRightAssociative(expression[i]))))
                 {
+                    postfix += " ";
                     postfix += stack.Pop(); // done parsing, pop and print all from stack
                 }
                 stack.Push(c.ToString());
@@ -197,6 +214,7 @@ public class ExpressionTree
 
         while (stack.Count > 0)
         {
+            postfix += " ";
             postfix += stack.Pop();
         }
         return postfix;
@@ -268,7 +286,7 @@ public class ExpressionTree
             }
         }
 
-        return stack.Pop();
+        return null;
     }
 
     /// <summary>
