@@ -63,6 +63,10 @@ public class ExpressionTree
     /// <returns>Returns expression value as double.</returns>
     public double Evaluate()
     {
+        if (this.root == null)
+        {
+            return 0;
+        }
         return this.root.Evaluate();
     }
 
