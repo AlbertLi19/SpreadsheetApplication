@@ -27,7 +27,6 @@ public class ExpressionTree
         this.ExpressionString = expression;
         
         this.Initialize(this.ToPostfix(expression));
-        this.Variables = new Dictionary<string, double>();
         this.nodeFactory = new OperatorNodeFactory();
     }
 
@@ -74,6 +73,7 @@ public class ExpressionTree
     public void Initialize(string expression)
     {
         this.root = this.InitializeTreeHelper(expression);
+        this.Variables = new Dictionary<string, double>();
     }
 
     private bool IsRightAssociative(char c)
