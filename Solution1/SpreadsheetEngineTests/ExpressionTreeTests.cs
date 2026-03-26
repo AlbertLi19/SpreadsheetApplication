@@ -153,8 +153,7 @@ public class ExpressionTreeTests
     [Test]
     public void ExceptionalCaseMissingMiddleVal()
     {
-        ExpressionTree tree = new ExpressionTree("2++3");
-        Assert.Catch<Exception>(() => tree.Evaluate());
+        Assert.Throws<InvalidOperationException>(() => new ExpressionTree("2++3"));
     }
 
     /// <summary>
@@ -163,15 +162,14 @@ public class ExpressionTreeTests
     [Test]
     public void ExceptionalCaseMissingEndVal()
     {
-        ExpressionTree tree = new ExpressionTree("2+");
-        Assert.That(tree.Evaluate(), Is.EqualTo(2));
+        Assert.Throws<InvalidOperationException>(() => new ExpressionTree("2+"));
     }
 
     /// <summary>
     /// Missing variable value in dictionary.
     /// </summary>
     [Test]
-    public void ExceptionalCaseMissingVariablel()
+    public void EdgeCaseMissingVariable()
     {
         ExpressionTree tree = new ExpressionTree("2+A");
         Assert.That(tree.Evaluate(), Is.EqualTo(2));
