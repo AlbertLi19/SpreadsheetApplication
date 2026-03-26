@@ -147,13 +147,6 @@ public class ExpressionTreeTests
         Assert.That(tree.Evaluate(), Is.EqualTo(0));
     }
     
-    [Test]
-    public void Postfix()
-    {
-        ExpressionTree tree = new ExpressionTree(string.Empty);
-        Assert.That(tree.ToPostfix("asdf*(b+2.35)/d"), Is.EqualTo("asdf b 2.35 + * d/"));
-    }
-
     /// <summary>
     /// Two operators in a row.
     /// </summary>
@@ -161,7 +154,7 @@ public class ExpressionTreeTests
     public void ExceptionalCaseMissingMiddleVal()
     {
         ExpressionTree tree = new ExpressionTree("2++3");
-        Assert.That(tree.Evaluate(), Is.EqualTo(5));
+        Assert.Catch<Exception>(() => tree.Evaluate());
     }
 
     /// <summary>

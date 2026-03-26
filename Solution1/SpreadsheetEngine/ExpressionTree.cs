@@ -28,7 +28,7 @@ public class ExpressionTree
         this.nodeFactory = new OperatorNodeFactory();
         this.ExpressionString = expression;
         this.Variables = new Dictionary<string, double>();
-        this.Initialize(this.ToPostfix(expression));
+        this.Initialize(expression);
     }
 
     /// <summary>
@@ -77,8 +77,10 @@ public class ExpressionTree
     /// <param name="expression">Expression as a string.</param>
     public void Initialize(string expression)
     {
-        this.root = this.InitializeTreeHelper(expression);
+        string postfixExpression = this.ToPostfix(expression);
+        this.root = this.InitializeTreeHelper(postfixExpression);
         this.Variables.Clear();
+        this.ExpressionString = expression;
     }
 
     private bool IsRightAssociative(char c)
@@ -105,8 +107,8 @@ public class ExpressionTree
 
         return 0;
     }
-
-    public string ToPostfix(string expression)
+    
+    private string ToPostfix(string expression)
     {
         Stack<string> stack = new Stack<string>();
         string postfix = "";
@@ -242,6 +244,10 @@ public class ExpressionTree
             }
         }
 
+        if (stack.Count == 0)
+        {
+            return null;
+        }
         return stack.Pop();
     }
 
