@@ -16,7 +16,12 @@ internal class VariableNode : Node
 
     public override double Evaluate()
     {
-        return Dict[this.VariableName];
+        if (this.Dict.ContainsKey(VariableName))
+        {
+            return Dict[this.VariableName];
+        }
+
+        return 0;
     }
 
     public VariableNode(Dictionary<string, double> dict, string variableName)
