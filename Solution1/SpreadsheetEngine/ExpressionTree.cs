@@ -56,6 +56,10 @@ public class ExpressionTree
         {
             this.Variables.Add(variableName, variableValue);
         }
+        else
+        {
+            this.Variables[variableName] = variableValue;
+        }
     }
 
     /// <summary>
@@ -78,8 +82,8 @@ public class ExpressionTree
     public void Initialize(string expression)
     {
         string postfixExpression = this.ToPostfix(expression);
-        this.root = this.InitializeTreeHelper(postfixExpression);
         this.Variables.Clear();
+        this.root = this.InitializeTreeHelper(postfixExpression);
         this.ExpressionString = expression;
     }
 
@@ -230,8 +234,13 @@ public class ExpressionTree
                     sb.Append(expression[i]);
                     i++;
                 }
-
-                var newVariable = new VariableNode(this.Variables, sb.ToString());
+                
+                string newVariableName = sb.ToString();
+                var newVariable = new VariableNode(this.Variables, newVariableName);
+                if (!Variables.ContainsKey(newVariableName)) // if new variable, add to dictionary with value 0
+                {
+                    Variables.Add(newVariableName, 0);
+                }
                 stack.Push(newVariable);
             }
             else // operator
