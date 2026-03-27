@@ -17,14 +17,20 @@ public class ExpressionTree
     private Node root;
 
     /// <summary>
+    /// Factory to help create OperatorNodes.
+    /// </summary>
+    private OperatorNodeFactory nodeFactory;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="ExpressionTree"/> class.
     /// </summary>
     /// <param name="expression">String of expression to be calculated.</param>
     public ExpressionTree(string expression)
     {
+        this.nodeFactory = new OperatorNodeFactory();
         this.ExpressionString = expression;
-        this.Initialize(expression);
         this.Variables = new Dictionary<string, double>();
+        this.Initialize(expression);
     }
 
     /// <summary>
@@ -39,7 +45,7 @@ public class ExpressionTree
     /// <summary>
     /// Gets or sets dictionary of variables as keys with double values.
     /// </summary>
-    public Dictionary<string, double> Variables { get; set; }
+    private Dictionary<string, double> Variables { get; set; }
 
     /// <summary>
     /// Adds variable to dictionary if it doesn't already exist.
@@ -52,6 +58,10 @@ public class ExpressionTree
         {
             this.Variables.Add(variableName, variableValue);
         }
+        else
+        {
+            this.Variables[variableName] = variableValue;
+        }
     }
 
     /// <summary>
@@ -60,6 +70,11 @@ public class ExpressionTree
     /// <returns>Returns expression value as double.</returns>
     public double Evaluate()
     {
+        if (this.root == null)
+        {
+            return 0;
+        }
+
         return this.root.Evaluate();
     }
 
@@ -69,21 +84,34 @@ public class ExpressionTree
     /// <param name="expression">Expression as a string.</param>
     public void Initialize(string expression)
     {
-        this.root = this.InitializeTreeHelper(expression);
+        string postfixExpression = this.ToPostfix(expression);
+        this.Variables.Clear(); // clear variables if changing expression.
+        this.root = this.InitializeTreeHelper(postfixExpression);
+        this.ExpressionString = expression;
     }
 
+    /// <summary>
+    /// Returns if operator is right associative.
+    /// </summary>
+    /// <param name="c">Operator symbol as char.</param>
+    /// <returns>True if operator is right associate, false if not.</returns>
     private bool IsRightAssociative(char c)
     {
         return c == '^';
     }
 
+    /// <summary>
+    /// Returns precedence of operator.
+    /// </summary>
+    /// <param name="c">Operator as char.</param>
+    /// <returns>Int value of the operator precedence, higher int meaning higher precedence.</returns>
     private int Precedence(char c)
     {
         if (c == '^')
         {
             return 3;
         }
-        
+
         if (c == '*' || c == '/')
         {
             return 2;
@@ -97,76 +125,57 @@ public class ExpressionTree
         return 0;
     }
 
-    
     /// <summary>
-    /// Helper function to help calculate expression, by calculating each of the two subtrees.
+    /// Returns precedence of operator.
     /// </summary>
-    /// <param name="tempRoot">Head of subtree.</param>
-    /// <returns>Returns value of subexpression as double.</returns>
-    private double RecursiveEvaluate(Node tempRoot)
+    /// <param name="s">Operator as a string.</param>
+    /// <returns>Precedence of operator as an int, otherwise 0 if not operator.</returns>
+    private int Precedence(string s)
     {
-        /*
-        if (tempRoot == null)
+        if (s == null || s.Length == 0)
         {
             return 0;
         }
 
-        if (tempRoot is OperatorNode opNode) // so has two children
-        {
-            double leftVal = this.RecursiveEvaluate(opNode.Left);
-            double rightVal = this.RecursiveEvaluate(opNode.Right);
-            if (opNode.Operator == '+')
-            {
-                return leftVal + rightVal;
-            }
-            else if (opNode.Operator == '-')
-            {
-                return leftVal - rightVal;
-            }
-            else if (opNode.Operator == '*')
-            {
-                return leftVal * rightVal;
-            }
-            else if (opNode.Operator == '/')
-            {
-                return leftVal / rightVal;
-            }
-        }
-        else if (tempRoot is VariableNode varNode)
-        {
-            string varName = varNode.VariableName;
-            if (this.Variables.ContainsKey(varName))
-            {
-                return this.Variables[varName];
-            }
-        }
-        else if (tempRoot is ConstantNode constNode)
-        {
-            return constNode.Value;
-        }
-
-        return 0;
-        */
-        return 0;
+        return this.Precedence(s[0]);
     }
 
+    /// <summary>
+    /// Method to turn infix expression to postfix with spaces between operands/operators.
+    /// </summary>
+    /// <param name="expression">Infix expression with no spaces between operands/operators.</param>
+    /// <returns>Postfix expression.</returns>
     private string ToPostfix(string expression)
     {
         Stack<string> stack = new Stack<string>();
-        string postfix = "";
+        string postfix = string.Empty;
         for (int i = 0; i < expression.Length; i++)
         {
             char c = expression[i];
-            if (IsNumber(c) || IsLetter(c))
+            if (this.IsNumber(c))
             {
-                string tempString = "";
-                while (i < expression.Length && (IsNumber(expression[i]) || IsLetter(expression[i])))
+                string tempString = string.Empty;
+                while (i < expression.Length && (this.IsNumber(expression[i]) || expression[i] == '.'))
                 {
                     tempString += expression[i];
                     i++;
                 }
 
                 i--; // we need to go back one index to the last index of the variable/constant
+                postfix += " ";
+                postfix += tempString;
+            }
+            else if (this.IsLetter(c))
+            {
+                string tempString = string.Empty;
+                while (i < expression.Length && (this.IsLetter(expression[i]) || this.IsNumber(expression[i])))
+                {
+                    tempString += expression[i];
+                    i++;
+                }
+
+                i--; // we need to go back one index to the last index of the variable/constant
+                postfix += " ";
                 postfix += tempString;
             }
             else if (c == '(')
@@ -177,6 +186,7 @@ public class ExpressionTree
             {
                 while (stack.Count > 0 && stack.Peek() != "(")
                 {
+                    postfix += " ";
                     postfix += stack.Pop(); // print from the stack till the matching bracket is found
                 }
 
@@ -184,39 +194,24 @@ public class ExpressionTree
             }
             else
             {
-                while (stack.Count > 0 && stack.Peek() != "(" && (Precedence(stack.Peek()) > Precedence(expression[i]) || (Precedence(stack.Peek()) == Precedence(expression[i]) && !IsRightAssociative(expression[i]))))
+                while (stack.Count > 0 && stack.Peek() != "(" && (this.Precedence(stack.Peek()) > this.Precedence(expression[i]) || (this.Precedence(stack.Peek()) == this.Precedence(expression[i]) && !this.IsRightAssociative(expression[i]))))
                 {
+                    postfix += " ";
                     postfix += stack.Pop(); // done parsing, pop and print all from stack
                 }
+
                 stack.Push(c.ToString());
             }
         }
 
+        // Keep popping off stack until nothing left.
         while (stack.Count > 0)
         {
+            postfix += " ";
             postfix += stack.Pop();
         }
+
         return postfix;
-    }
-
-    private int Precedence(string c)
-    {
-        if (c == "+" || c == "-")
-        {
-            return 1;
-        }
-
-        if (c == "*" || c == "/")
-        {
-            return 2;
-        }
-
-        if (c == "^")
-        {
-            return 3;
-        }
-
-        return 0;
     }
 
     /// <summary>
@@ -224,71 +219,64 @@ public class ExpressionTree
     /// </summary>
     /// <param name="expression">Expression as a string.</param>
     /// <returns>Returns the root node of the initialized tree.</returns>
-    private Node InitializeTreeHelper(string expression)
+    private Node? InitializeTreeHelper(string expression)
     {
-        /*
         int i = 0;
-        Node newRoot = null;
+        Stack<Node> stack = new Stack<Node>();
         while (i < expression.Length)
         {
+            if (expression[i] == ' ') // skip the space between operators/operands
+            {
+                i++;
+            }
+
             if (this.IsNumber(expression[i]))
             {
                 StringBuilder sb = new StringBuilder();
-                while (i < expression.Length && (this.IsNumber(expression[i]) || expression[i] == '.'))
+                while (i < expression.Length && expression[i] != ' ') // read until reached space
                 {
                     sb.Append(expression[i]);
                     i++;
                 }
 
-                var newConstant = new ConstantNode();
-                newConstant.Value = Convert.ToDouble(sb.ToString());
-                if (newRoot == null)
-                {
-                    newRoot = newConstant;
-                }
-                else
-                {
-                    if (newRoot is OperatorNode opNode)
-                    {
-                        ((OperatorNode)newRoot).Right = newConstant; // will throw exception if not operator
-                    }
-                }
+                var newConstant = new ConstantNode(Convert.ToDouble(sb.ToString()));
+                stack.Push(newConstant);
             }
             else if (this.IsLetter(expression[i]))
             {
                 StringBuilder sb = new StringBuilder();
-                while (i < expression.Length && !this.IsOperator(expression[i]))
+                while (i < expression.Length && expression[i] != ' ') // read until reached space
                 {
                     sb.Append(expression[i]);
                     i++;
                 }
 
-                var newVariable = new VariableNode();
-                newVariable.VariableName = sb.ToString();
-                if (newRoot == null)
+                string newVariableName = sb.ToString();
+                var newVariable = new VariableNode(this.Variables, newVariableName);
+                if (!this.Variables.ContainsKey(newVariableName)) // if new variable, add to dictionary with value 0
                 {
-                    newRoot = newVariable;
+                    this.Variables.Add(newVariableName, 0);
                 }
-                else
-                {
-                    if (newRoot is OperatorNode opNode)
-                    {
-                        ((OperatorNode)newRoot).Right = newVariable; // will throw exception if not operator
-                    }
-                }
+
+                stack.Push(newVariable);
             }
-            else
+            else // operator
             {
-                OperatorNode opNode = new OperatorNode(expression[i]);
-                opNode.Left = newRoot;
-                newRoot = opNode;
+                Node tempRight = stack.Pop();
+                Node tempLeft = stack.Pop();
+                OperatorNode opNode = this.nodeFactory.CreateOperatorNode(expression[i], tempLeft, tempRight);
+                stack.Push(opNode);
                 i++;
             }
         }
 
-        return newRoot;
-        */
-        return null;
+        // If the expression was empty:
+        if (stack.Count == 0)
+        {
+            return null;
+        }
+
+        return stack.Pop();
     }
 
     /// <summary>
@@ -310,15 +298,4 @@ public class ExpressionTree
     {
         return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
     }
-
-    /// <summary>
-    /// Checks if character is an operator.
-    /// </summary>
-    /// <param name="c">Character to check.</param>
-    /// <returns>Returns if char is operator or not.</returns>
-    private bool IsOperator(char c)
-    {
-        return c == '*' || c == '/' || c == '+' || c == '-';
-    }
-
 }

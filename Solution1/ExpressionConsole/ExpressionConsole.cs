@@ -20,6 +20,22 @@ public static class ExpressionConsole
     }
 
     /// <summary>
+    /// Helper method to print menu and get user input.
+    /// </summary>
+    /// <param name="expression">The current expression in infix notation.</param>
+    /// <returns>User input as a number, for which option.</returns>
+    private static string Menu(string expression)
+    {
+        Console.WriteLine("Menu (Current expression: " + expression + ")");
+        Console.WriteLine(" 1: Enter a new expression");
+        Console.WriteLine(" 2: Set a variable name");
+        Console.WriteLine(" 3: Evaluate tree");
+        Console.WriteLine(" 4: Quit");
+        string input = Console.ReadLine();
+        return input;
+    }
+
+    /// <summary>
     /// Helper method to run console app.
     /// </summary>
     private static void Run()
@@ -27,12 +43,7 @@ public static class ExpressionConsole
         ExpressionTree expressionTree = new ExpressionTree(string.Empty);
         while (true)
         {
-            Console.WriteLine("Menu (Current expression: " + expressionTree.ExpressionString + ")");
-            Console.WriteLine(" 1: Enter a new expression");
-            Console.WriteLine(" 2: Set a variable name");
-            Console.WriteLine(" 3: Evaluate tree");
-            Console.WriteLine(" 4: Quit");
-            string input = Console.ReadLine();
+            string input = Menu(expressionTree.ExpressionString);
             if (input == "1")
             {
                 Console.Write("Enter new expression: ");
