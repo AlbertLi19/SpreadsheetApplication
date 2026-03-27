@@ -46,7 +46,7 @@ public class ExpressionTreeTests
     /// Multiple operands, all subtract.
     /// </summary>
     [Test]
-    public void NormalCaseMultipleOperands()
+    public void NormalCaseAddThenSubtract()
     {
         ExpressionTree tree = new ExpressionTree("2+3-4-5");
         Assert.That(tree.Evaluate(), Is.EqualTo(-4));
@@ -71,9 +71,9 @@ public class ExpressionTreeTests
         ExpressionTree tree = new ExpressionTree("16/8/2");
         Assert.That(tree.Evaluate(), Is.EqualTo(1));
     }
-    
+
     /// <summary>
-    /// Multiple divide.
+    /// Add then multiply.
     /// </summary>
     [Test]
     public void NormalCaseAddThenMultiply()
@@ -91,7 +91,7 @@ public class ExpressionTreeTests
         ExpressionTree tree = new ExpressionTree("2*3+4");
         Assert.That(tree.Evaluate(), Is.EqualTo(10));
     }
-    
+
     /// <summary>
     /// Multiple divide.
     /// </summary>
@@ -104,7 +104,7 @@ public class ExpressionTreeTests
         tree.SetVariable("a", 3);
         Assert.That(tree.Evaluate(), Is.EqualTo(3));
     }
-    
+
     /// <summary>
     /// Multiple divide.
     /// </summary>
@@ -114,7 +114,7 @@ public class ExpressionTreeTests
         ExpressionTree tree = new ExpressionTree("((2+3)*4+7)/(4-1)");
         Assert.That(tree.Evaluate(), Is.EqualTo(9));
     }
-    
+
     /// <summary>
     /// Multiple divide.
     /// </summary>
@@ -138,6 +138,17 @@ public class ExpressionTreeTests
     }
 
     /// <summary>
+    /// Test case for variable names, including with upper and lowercase and numbers in variable names.
+    /// </summary>
+    [Test]
+    public void EdgeCaseVariables()
+    {
+        ExpressionTree tree = new ExpressionTree("2+3+A2+a3");
+        tree.SetVariable("A2", 5.5);
+        Assert.That(tree.Evaluate(), Is.EqualTo(10.5));
+    }
+
+    /// <summary>
     /// Empty tree.
     /// </summary>
     [Test]
@@ -146,7 +157,7 @@ public class ExpressionTreeTests
         ExpressionTree tree = new ExpressionTree(string.Empty);
         Assert.That(tree.Evaluate(), Is.EqualTo(0));
     }
-    
+
     /// <summary>
     /// Two operators in a row.
     /// </summary>

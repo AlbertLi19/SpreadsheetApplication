@@ -4,13 +4,11 @@
 
 namespace SpreadsheetEngine;
 
-
 /// <summary>
 /// Node in tree representing an operator, with two child nodes.
 /// </summary>
 internal abstract class OperatorNode : Node
 {
-
     /// <summary>
     /// Gets or sets left child.
     /// </summary>
@@ -41,5 +39,9 @@ internal abstract class OperatorNode : Node
     }
     */
 
+    /// <summary>
+    /// Evaluates the value of the expression tree with the current operator node as the root.
+    /// </summary>
+    /// <returns>Performs operator on left subtree and right subtree, and returns result.</returns>
     public abstract override double Evaluate();
 }
