@@ -12,12 +12,12 @@ internal abstract class OperatorNode : Node
     /// <summary>
     /// Gets or sets left child.
     /// </summary>
-    protected Node? Left { get; set; }
+    internal Node? Left { get; set; }
 
     /// <summary>
     /// Gets or sets right child.
     /// </summary>
-    protected Node? Right { get; set; }
+    internal Node? Right { get; set; }
 
     /*
     /// <summary>

@@ -279,6 +279,37 @@ public class ExpressionTree
         return stack.Pop();
     }
 
+    public List<string> GetVariableNames()
+    {
+        Node temp = this.root;
+        List<string> varNameList = new List<string>();
+        GetVariableNamesHelper(varNameList, temp);
+        return varNameList;
+    }
+
+    private void GetVariableNamesHelper(List<string> list, Node tempRoot)
+    {
+        if (tempRoot == null || tempRoot is ConstantNode)
+        {
+            return;
+        }
+
+        if (tempRoot is VariableNode)
+        {
+            var varName = (tempRoot as VariableNode).VariableName;
+            if (!list.Contains(varName))
+            {
+                list.Add(varName);
+            }
+        }
+
+        if (tempRoot is OperatorNode)
+        {
+            GetVariableNamesHelper(list, (tempRoot as OperatorNode).Left);
+            GetVariableNamesHelper(list, (tempRoot as OperatorNode).Right);
+        }
+    }
+
     /// <summary>
     /// Checks if character is a number.
     /// </summary>

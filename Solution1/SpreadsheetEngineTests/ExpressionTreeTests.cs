@@ -186,10 +186,19 @@ public class ExpressionTreeTests
         Assert.That(tree.Evaluate(), Is.EqualTo(2));
     }
 
+    [Test]
     public void NormalCaseFindVariableNames()
     {
         ExpressionTree tree = new ExpressionTree("a2+a3-b5");
         var arr = tree.GetVariableNames();
-        Assert.That(arr.Contains("a3") && arr.Contains("a2") && arr.Contains("b5"));
+        Assert.That(arr.Contains("a3") && arr.Contains("a2") && arr.Contains("b5") && arr.Count == 3);
+    }
+    
+    [Test]
+    public void EdgeCaseFindVariableNames()
+    {
+        ExpressionTree tree = new ExpressionTree("3+4-5");
+        var arr = tree.GetVariableNames();
+        Assert.That(arr.Count == 0);
     }
 }
