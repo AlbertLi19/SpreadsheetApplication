@@ -185,4 +185,11 @@ public class ExpressionTreeTests
         ExpressionTree tree = new ExpressionTree("2+A");
         Assert.That(tree.Evaluate(), Is.EqualTo(2));
     }
+
+    public void NormalCaseFindVariableNames()
+    {
+        ExpressionTree tree = new ExpressionTree("a2+a3-b5");
+        var arr = tree.GetVariableNames();
+        Assert.That(arr.Contains("a3") && arr.Contains("a2") && arr.Contains("b5"));
+    }
 }
