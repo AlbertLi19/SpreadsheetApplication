@@ -137,6 +137,6 @@ public class Spreadsheet : INotifyPropertyChanged
             }
         }
 
-        this.PropertyChanged?.Invoke(this, e);
+        this.PropertyChanged?.Invoke(sender, e);
     }
 }
