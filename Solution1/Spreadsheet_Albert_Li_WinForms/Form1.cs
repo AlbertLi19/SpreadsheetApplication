@@ -14,6 +14,7 @@ namespace Spreadsheet_Albert_Li_WinForms
             InitializeDataGrid();
             spreadsheet.PropertyChanged += EventHandler;
             dataGridView1.CellBeginEdit += dataGridView1_CellBeginEdit;
+            dataGridView1.CellEndEdit += dataGridView1_CellEndEdit;
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -85,9 +86,8 @@ namespace Spreadsheet_Albert_Li_WinForms
         private void dataGridView1_CellEndEdit(object sender,
             DataGridViewCellEventArgs e)
         {
-            string msg = String.Format("Finished Editing Cell at ({0}, {1})",
-                e.ColumnIndex, e.RowIndex);
-            this.Text = msg;
+            this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text = dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value.ToString();
+            //dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text;
         }
     }
 }
