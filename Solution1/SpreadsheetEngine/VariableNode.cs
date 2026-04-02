@@ -36,6 +36,17 @@ internal class VariableNode : Node
     /// <returns>Value of variable as a double.</returns>
     public override double Evaluate()
     {
-        return this.Dict[this.VariableName];
+        try
+        {
+            if (!this.Dict.ContainsKey(this.VariableName))
+            {
+                throw new Exception("Variable not found in dict.");
+            }
+            return this.Dict[this.VariableName];
+        }
+        catch
+        {
+            return 0;
+        }
     }
 }

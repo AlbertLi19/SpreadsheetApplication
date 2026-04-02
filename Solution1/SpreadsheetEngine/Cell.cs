@@ -103,14 +103,19 @@ public abstract class Cell : INotifyPropertyChanged
 
     public double Evaluate()
     {
-        if (expressionTree == null)
+        try
         {
-            throw new Exception("Cell does not contain an expression.");
 
-        }
-        else
-        {
+            if (expressionTree == null)
+            {
+                throw new Exception("Cell does not contain an expression.");
+
+            }
             return expressionTree.Evaluate();
+        }
+        catch
+        {
+            return 0;
         }
     }
 
