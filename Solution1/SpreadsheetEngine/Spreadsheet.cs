@@ -121,15 +121,44 @@ public class Spreadsheet : INotifyPropertyChanged
         {
             if (c.Text.Length > 1 && c.Text[0] == '=')
             {
-                Cell tempCell = this.GetCell(c.Text.Substring(1));
-                if (tempCell != null)
+                ExpressionTree tree = new ExpressionTree(c.Text.Substring(1));
+                List<string> variableNames = tree.GetVariableNames();
+                foreach (string s in variableNames)
                 {
-                    c.Value = tempCell.Value;
+                    if (s.Length < 2 || s[0] < 'A' || s[0] > 'Z')
+                    {
+                        throw new Exception("Invalid variable name in expression.");
+                    }
+                    else
+                    {
+                        int column = s[0] - 'A';
+                        int row = int.Parse(s.Substring(1)) - 1; // start at 1 or not?
+                        if (row < 0 || row >= this.RowCount || column < 0 || column >= this.ColumnCount)
+                        {
+                            throw new Exception("Variable name in expression is out of bounds.");
+                        }
+                        else
+                        {
+                            Cell foundCell = this.GetCell(row, column);
+                            if (foundCell == null)
+                            {
+                                throw new Exception("Variable name in expression does not correspond to a cell.");
+                            }
+                            else
+                            {
+                                if (double.TryParse(foundCell.Value, out double variableValue))
+                                {
+                                    tree.SetVariable(s, variableValue);
+                                }
+                                else
+                                {
+                                    throw new Exception("Variable value in expression is not a number.");
+                                }
+                            }
+                        }
+                    }
                 }
-                else
-                {
-                    c.Value = c.Text;
-                }
+                c.Value = tree.Evaluate().ToString();
             }
             else
             {

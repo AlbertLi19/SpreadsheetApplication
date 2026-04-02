@@ -66,12 +66,12 @@ namespace Spreadsheet_Albert_Li_WinForms
 
             for (int i = 0; i < 50; i++)
             {
-                this.spreadsheet.GetCell(i, 1).Text = "This is Cell B" + (i + 1);
+                this.spreadsheet.GetCell(i, 1).Text = (i + 1).ToString();
             }
 
             for (int i = 0; i < 50; i++)
             {
-                this.spreadsheet.GetCell(i, 0).Text = "=B" + (i + 1).ToString();
+                this.spreadsheet.GetCell(i, 0).Text = "=B" + (i + 1).ToString() + "*2";
             }
         }
     }
