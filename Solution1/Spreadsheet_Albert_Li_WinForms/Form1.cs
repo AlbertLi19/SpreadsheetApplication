@@ -13,6 +13,7 @@ namespace Spreadsheet_Albert_Li_WinForms
             spreadsheet = new Spreadsheet(50, 26);
             InitializeDataGrid();
             spreadsheet.PropertyChanged += EventHandler;
+            dataGridView1.CellBeginEdit += dataGridView1_CellBeginEdit;
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -73,6 +74,20 @@ namespace Spreadsheet_Albert_Li_WinForms
             {
                 this.spreadsheet.GetCell(i, 0).Text = "=B" + (i + 1).ToString() + "*2";
             }
+        }
+
+        private void dataGridView1_CellBeginEdit(object sender,
+    DataGridViewCellCancelEventArgs e)
+        {
+            dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text;
+        }
+
+        private void dataGridView1_CellEndEdit(object sender,
+            DataGridViewCellEventArgs e)
+        {
+            string msg = String.Format("Finished Editing Cell at ({0}, {1})",
+                e.ColumnIndex, e.RowIndex);
+            this.Text = msg;
         }
     }
 }
