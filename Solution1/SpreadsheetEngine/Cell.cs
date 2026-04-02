@@ -22,6 +22,8 @@ public abstract class Cell : INotifyPropertyChanged
     /// </summary>
     private string text;
 
+    public ExpressionTree expressionTree;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="Cell"/> class.
     /// </summary>
@@ -31,6 +33,7 @@ public abstract class Cell : INotifyPropertyChanged
     {
         this.RowIndex = rowIndex;
         this.ColumnIndex = columnIndex;
+        //expressionTree = new ExpressionTree(string.Empty);
     }
 
     /// <summary>
@@ -48,6 +51,17 @@ public abstract class Cell : INotifyPropertyChanged
     /// </summary>
     public int ColumnIndex { get; }
 
+    public string Name
+    {
+        get
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.Append((char)('A' + this.ColumnIndex));
+            sb.Append((this.RowIndex + 1).ToString());
+            return sb.ToString();
+        }
+    }
+
     /// <summary>
     /// Gets or sets plain text version of cell, only changing if the new text is different.
     /// </summary>
@@ -59,11 +73,22 @@ public abstract class Cell : INotifyPropertyChanged
         {
             if (this.text == value)
             {
-                return;
-            }
 
-            this.text = value;
-            this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
+            }
+            else
+            {
+                this.text = value;
+                if (text.StartsWith("="))
+                {
+                    this.InitializeExpression(this.text.Substring(1));
+                    this.Value = this.Evaluate().ToString();
+                }
+                else
+                {
+                    this.expressionTree = null;
+                }
+                this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
+            }
         }
     }
 
@@ -74,5 +99,45 @@ public abstract class Cell : INotifyPropertyChanged
     {
         get { return this.value; }
         internal set { this.value = value; }
+    }
+
+    public double Evaluate()
+    {
+        if (expressionTree == null)
+        {
+            throw new Exception("Cell does not contain an expression.");
+
+        }
+        else
+        {
+            return expressionTree.Evaluate();
+        }
+    }
+
+
+    public List<string> InitializeExpression(string expression)
+    {
+        if (expressionTree == null)
+        {
+            expressionTree = new ExpressionTree(expression);
+        }
+        else
+        {
+
+            expressionTree.Initialize(expression);
+        }
+        return expressionTree.GetVariableNames();
+    }
+
+    public void AddVariable(string varName, double value)
+    {
+        this.expressionTree.SetVariable(varName, value);
+    }
+
+    public void UpdateReference(object sender, EventArgs e)
+    {
+        expressionTree.SetVariable(((Cell)sender).Name, ((Cell)sender).Evaluate());
+        this.Value = this.Evaluate().ToString();
+        this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
     }
 }
