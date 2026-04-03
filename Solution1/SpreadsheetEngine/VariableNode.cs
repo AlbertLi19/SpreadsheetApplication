@@ -42,6 +42,7 @@ internal class VariableNode : Node
             {
                 throw new Exception("Variable not found in dict.");
             }
+
             return this.Dict[this.VariableName];
         }
         catch
