@@ -2,6 +2,9 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using System.Numerics;
+using System.Reflection;
+
 namespace SpreadsheetEngine;
 
 /// <summary>
@@ -16,45 +19,66 @@ internal class OperatorNodeFactory
     /// <param name="left">Left subtree.</param>
     /// <param name="right">Right subtree.</param>
     /// <returns>Inputted operator represented by OperatorNode.</returns>
-    internal OperatorNode CreateOperatorNode(char c, Node left, Node right)
+    internal OperatorNode CreateOperatorNode(char c)
     {
-        if (c == '+')
+        object operatorNodeObject = System.Activator.CreateInstance(operators[c]);
+        if (operatorNodeObject is OperatorNode)
         {
-            return new AddOperatorNode(left, right);
+            return (OperatorNode)operatorNodeObject;
         }
+        throw new Exception("OperatorNodeFactory failed to create operator node.");
+    }
 
-        if (c == '-')
+    private Dictionary<char, Type> operators = new Dictionary<char, Type>();
+
+    private delegate void OnOperator(char op, Type type);
+
+    private void TraverseAvailableOperators(OnOperator onOperator)
+    {
+        Type operatorNodeType = typeof(OperatorNode);
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
-            return new SubtractOperatorNode(left, right);
+            IEnumerable<Type> operatorTypes = assembly.GetTypes().Where(type => type.IsSubclassOf(operatorNodeType));
+            foreach (var type in operatorTypes)
+            {
+                PropertyInfo operatorField = type.GetProperty("Operator", BindingFlags.NonPublic|BindingFlags.Static);
+                if (operatorField != null)
+                {
+                    object value = operatorField.GetValue(type);
+                    if (value is char)
+                    {
+                        char operatorSymbol = (char)value;
+                        onOperator(operatorSymbol, type);
+                    }
+                }
+            }
         }
-
-        if (c == '*')
-        {
-            return new MultiplyOperatorNode(left, right);
-        }
-
-        if (c == '/')
-        {
-            return new DivideOperatorNode(left, right);
-        }
-
-        return null;
     }
 
     /// <summary>
     /// Operator Node for addition.
     /// </summary>
-    private class AddOperatorNode : OperatorNode
+    public class AddOperatorNode : OperatorNode
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="AddOperatorNode"/> class.
         /// </summary>
         /// <param name="left">Left subtree.</param>
         /// <param name="right">Right subtree.</param>
-        internal AddOperatorNode(Node left, Node right)
+        public AddOperatorNode()
         {
-            this.Left = left;
-            this.Right = right;
+            this.Left = null;
+            this.Right = null;
+        }
+
+        internal static char Operator
+        {
+            get { return '+'; }
+        }
+
+        internal override int Precedence
+        {
+            get { return 1; }
         }
 
         /// <summary>
@@ -68,17 +92,27 @@ internal class OperatorNodeFactory
         }
     }
 
-    private class SubtractOperatorNode : OperatorNode
+    public class SubtractOperatorNode : OperatorNode
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="SubtractOperatorNode"/> class.
         /// </summary>
         /// <param name="left">Left subtree.</param>
         /// <param name="right">Right subtree.</param>
-        internal SubtractOperatorNode(Node left, Node right)
+        public SubtractOperatorNode()
         {
-            this.Left = left;
-            this.Right = right;
+            this.Left = null;
+            this.Right = null;
+        }
+
+        internal static char Operator
+        {
+            get { return '-'; }
+        }
+
+        internal override int Precedence
+        {
+            get { return 1; }
         }
 
         /// <summary>
@@ -92,17 +126,27 @@ internal class OperatorNodeFactory
         }
     }
 
-    private class MultiplyOperatorNode : OperatorNode
+    public class MultiplyOperatorNode : OperatorNode
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="MultiplyOperatorNode"/> class.
         /// </summary>
         /// <param name="left">Left subtree.</param>
         /// <param name="right">Right subtree.</param>
-        internal MultiplyOperatorNode(Node left, Node right)
+        public MultiplyOperatorNode()
         {
-            this.Left = left;
-            this.Right = right;
+            this.Left = null;
+            this.Right = null;
+        }
+
+        internal static char Operator
+        {
+            get { return '*'; }
+        }
+
+        internal override int Precedence
+        {
+            get { return 2; }
         }
 
         /// <summary>
@@ -116,17 +160,27 @@ internal class OperatorNodeFactory
         }
     }
 
-    private class DivideOperatorNode : OperatorNode
+    public class DivideOperatorNode : OperatorNode
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="DivideOperatorNode"/> class.
         /// </summary>
         /// <param name="left">Left subtree.</param>
         /// <param name="right">Right subtree.</param>
-        internal DivideOperatorNode(Node left, Node right)
+        public DivideOperatorNode()
         {
-            this.Left = left;
-            this.Right = right;
+            this.Left = null;
+            this.Right = null;
+        }
+
+        internal static char Operator
+        {
+            get { return '/'; }
+        }
+
+        internal override int Precedence
+        {
+            get { return 2; }
         }
 
         /// <summary>
@@ -138,5 +192,12 @@ internal class OperatorNodeFactory
         {
             return this.Left.Evaluate() / this.Right.Evaluate();
         }
+
+
+       
+    }
+    internal OperatorNodeFactory()
+    {
+        TraverseAvailableOperators((op, type) => operators.Add(op, type));
     }
 }

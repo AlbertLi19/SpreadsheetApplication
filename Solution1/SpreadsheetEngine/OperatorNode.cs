@@ -2,6 +2,8 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using System.Runtime.InteropServices.Marshalling;
+
 namespace SpreadsheetEngine;
 
 /// <summary>
@@ -18,6 +20,10 @@ internal abstract class OperatorNode : Node
     /// Gets or sets right child.
     /// </summary>
     internal Node? Right { get; set; }
+
+    internal static char Operator { get; }
+
+    internal abstract int Precedence { get; }
 
     /*
     /// <summary>

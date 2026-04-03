@@ -200,7 +200,7 @@ public class ExpressionTree
                 }
                 else
                 {
-                    while (stack.Count > 0 && stack.Peek() != "(" && (this.Precedence(stack.Peek()) > this.Precedence(expression[i]) || (this.Precedence(stack.Peek()) == this.Precedence(expression[i]) && !this.IsRightAssociative(expression[i]))))
+                    while (stack.Count > 0 && stack.Peek() != "(" && (this.Precedence(  stack.Peek()) > this.Precedence(expression[i]) || (this.Precedence(stack.Peek()) == this.Precedence(expression[i]) && !this.IsRightAssociative(expression[i]))))
                     {
                         postfix += " ";
                         postfix += stack.Pop(); // done parsing, pop and print all from stack
@@ -252,7 +252,10 @@ public class ExpressionTree
                         sb.Append(expression[i]);
                         i++;
                     }
-
+                    double d;
+                    if (!double.TryParse(sb.ToString(), out d)) {
+                        throw new Exception("Invalid constant.");
+                    }
                     var newConstant = new ConstantNode(Convert.ToDouble(sb.ToString()));
                     stack.Push(newConstant);
                 }
@@ -282,7 +285,9 @@ public class ExpressionTree
                     }
                     Node tempRight = stack.Pop();
                     Node tempLeft = stack.Pop();
-                    OperatorNode opNode = this.nodeFactory.CreateOperatorNode(expression[i], tempLeft, tempRight);
+                    OperatorNode opNode = this.nodeFactory.CreateOperatorNode(expression[i]);
+                    opNode.Left = tempLeft;
+                    opNode.Right = tempRight;
                     stack.Push(opNode);
                     i++;
                 }
