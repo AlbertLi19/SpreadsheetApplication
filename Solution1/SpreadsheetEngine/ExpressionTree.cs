@@ -85,9 +85,21 @@ public class ExpressionTree
     public void Initialize(string expression)
     {
         string postfixExpression = this.ToPostfix(expression);
-        this.Variables.Clear(); // clear variables if changing expression.
+        this.Variables.Clear();
         this.root = this.InitializeTreeHelper(postfixExpression);
         this.ExpressionString = expression;
+    }
+
+    /// <summary>
+    /// Retrieves a list of all variable names defined in the current tree.
+    /// </summary>
+    /// <returns>A list of strings containing the names of all variables. The list is empty if no variables are defined.</returns>
+    public List<string> GetVariableNames()
+    {
+        Node temp = this.root;
+        List<string> varNameList = new List<string>();
+        this.GetVariableNamesHelper(varNameList, temp);
+        return varNameList;
     }
 
     /// <summary>
@@ -147,71 +159,82 @@ public class ExpressionTree
     /// <returns>Postfix expression.</returns>
     private string ToPostfix(string expression)
     {
-        Stack<string> stack = new Stack<string>();
-        string postfix = string.Empty;
-        for (int i = 0; i < expression.Length; i++)
+        try
         {
-            char c = expression[i];
-            if (this.IsNumber(c))
+            Stack<string> stack = new Stack<string>();
+            string postfix = string.Empty;
+            for (int i = 0; i < expression.Length; i++)
             {
-                string tempString = string.Empty;
-                while (i < expression.Length && (this.IsNumber(expression[i]) || expression[i] == '.'))
+                char c = expression[i];
+                if (this.IsNumber(c))
                 {
-                    tempString += expression[i];
-                    i++;
-                }
+                    string tempString = string.Empty;
+                    while (i < expression.Length && (this.IsNumber(expression[i]) || expression[i] == '.'))
+                    {
+                        tempString += expression[i];
+                        i++;
+                    }
 
-                i--; // we need to go back one index to the last index of the variable/constant
-                postfix += " ";
-                postfix += tempString;
-            }
-            else if (this.IsLetter(c))
-            {
-                string tempString = string.Empty;
-                while (i < expression.Length && (this.IsLetter(expression[i]) || this.IsNumber(expression[i])))
-                {
-                    tempString += expression[i];
-                    i++;
-                }
-
-                i--; // we need to go back one index to the last index of the variable/constant
-                postfix += " ";
-                postfix += tempString;
-            }
-            else if (c == '(')
-            {
-                stack.Push(c.ToString());
-            }
-            else if (c == ')')
-            {
-                while (stack.Count > 0 && stack.Peek() != "(")
-                {
+                    i--;
                     postfix += " ";
-                    postfix += stack.Pop(); // print from the stack till the matching bracket is found
+                    postfix += tempString;
                 }
-
-                stack.Pop(); // discard the left paren
-            }
-            else
-            {
-                while (stack.Count > 0 && stack.Peek() != "(" && (this.Precedence(stack.Peek()) > this.Precedence(expression[i]) || (this.Precedence(stack.Peek()) == this.Precedence(expression[i]) && !this.IsRightAssociative(expression[i]))))
+                else if (this.IsLetter(c))
                 {
-                    postfix += " ";
-                    postfix += stack.Pop(); // done parsing, pop and print all from stack
-                }
+                    string tempString = string.Empty;
+                    while (i < expression.Length && (this.IsLetter(expression[i]) || this.IsNumber(expression[i])))
+                    {
+                        tempString += expression[i];
+                        i++;
+                    }
 
-                stack.Push(c.ToString());
+                    i--;
+                    postfix += " ";
+                    postfix += tempString;
+                }
+                else if (c == '(')
+                {
+                    stack.Push(c.ToString());
+                }
+                else if (c == ')')
+                {
+                    while (stack.Count > 0 && stack.Peek() != "(")
+                    {
+                        postfix += " ";
+                        postfix += stack.Pop();
+                    }
+
+                    if (stack.Count == 0)
+                    {
+                        throw new Exception("Mismatched parentheses.");
+                    }
+
+                    stack.Pop();
+                }
+                else
+                {
+                    while (stack.Count > 0 && stack.Peek() != "(" && (this.Precedence(stack.Peek()) > this.Precedence(expression[i]) || (this.Precedence(stack.Peek()) == this.Precedence(expression[i]) && !this.IsRightAssociative(expression[i]))))
+                    {
+                        postfix += " ";
+                        postfix += stack.Pop();
+                    }
+
+                    stack.Push(c.ToString());
+                }
             }
+
+            while (stack.Count > 0)
+            {
+                postfix += " ";
+                postfix += stack.Pop();
+            }
+
+            return postfix;
         }
-
-        // Keep popping off stack until nothing left.
-        while (stack.Count > 0)
+        catch
         {
-            postfix += " ";
-            postfix += stack.Pop();
+            return string.Empty;
         }
-
-        return postfix;
     }
 
     /// <summary>
@@ -221,62 +244,106 @@ public class ExpressionTree
     /// <returns>Returns the root node of the initialized tree.</returns>
     private Node? InitializeTreeHelper(string expression)
     {
-        int i = 0;
-        Stack<Node> stack = new Stack<Node>();
-        while (i < expression.Length)
+        try
         {
-            if (expression[i] == ' ') // skip the space between operators/operands
+            int i = 0;
+            Stack<Node> stack = new Stack<Node>();
+            while (i < expression.Length)
             {
-                i++;
-            }
-
-            if (this.IsNumber(expression[i]))
-            {
-                StringBuilder sb = new StringBuilder();
-                while (i < expression.Length && expression[i] != ' ') // read until reached space
+                if (expression[i] == ' ')
                 {
-                    sb.Append(expression[i]);
                     i++;
                 }
 
-                var newConstant = new ConstantNode(Convert.ToDouble(sb.ToString()));
-                stack.Push(newConstant);
-            }
-            else if (this.IsLetter(expression[i]))
-            {
-                StringBuilder sb = new StringBuilder();
-                while (i < expression.Length && expression[i] != ' ') // read until reached space
+                if (this.IsNumber(expression[i]))
                 {
-                    sb.Append(expression[i]);
+                    StringBuilder sb = new StringBuilder();
+                    while (i < expression.Length && expression[i] != ' ')
+                    {
+                        sb.Append(expression[i]);
+                        i++;
+                    }
+
+                    double d;
+                    if (!double.TryParse(sb.ToString(), out d))
+                    {
+                        throw new Exception("Invalid constant.");
+                    }
+
+                    var newConstant = new ConstantNode(Convert.ToDouble(sb.ToString()));
+                    stack.Push(newConstant);
+                }
+                else if (this.IsLetter(expression[i]))
+                {
+                    StringBuilder sb = new StringBuilder();
+                    while (i < expression.Length && expression[i] != ' ')
+                    {
+                        sb.Append(expression[i]);
+                        i++;
+                    }
+
+                    string newVariableName = sb.ToString();
+                    var newVariable = new VariableNode(this.Variables, newVariableName);
+                    stack.Push(newVariable);
+                }
+                else
+                {
+                    if (stack.Count < 2)
+                    {
+                        throw new Exception("Mismatched Operators");
+                    }
+
+                    Node tempRight = stack.Pop();
+                    Node tempLeft = stack.Pop();
+                    OperatorNode opNode = this.nodeFactory.CreateOperatorNode(expression[i]);
+                    opNode.Left = tempLeft;
+                    opNode.Right = tempRight;
+                    stack.Push(opNode);
                     i++;
                 }
-
-                string newVariableName = sb.ToString();
-                var newVariable = new VariableNode(this.Variables, newVariableName);
-                if (!this.Variables.ContainsKey(newVariableName)) // if new variable, add to dictionary with value 0
-                {
-                    this.Variables.Add(newVariableName, 0);
-                }
-
-                stack.Push(newVariable);
             }
-            else // operator
+
+            if (stack.Count == 0)
             {
-                Node tempRight = stack.Pop();
-                Node tempLeft = stack.Pop();
-                OperatorNode opNode = this.nodeFactory.CreateOperatorNode(expression[i], tempLeft, tempRight);
-                stack.Push(opNode);
-                i++;
+                return null;
             }
+
+            return stack.Pop();
         }
-
-        // If the expression was empty:
-        if (stack.Count == 0)
+        catch
         {
             return null;
         }
+    }
 
-        return stack.Pop();
+    /// <summary>
+    /// Recursively traverses the expression tree to collect the names of all variable nodes into the specified list.
+    /// </summary>
+    /// <remarks>Variable names are added only once to the list, even if they appear multiple times in the
+    /// tree. Constant nodes are ignored during traversal.</remarks>
+    /// <param name="list">The list to which unique variable names found in the tree will be added. Must not be null.</param>
+    /// <param name="tempRoot">The root node of the subtree to traverse. If null, the method returns immediately.</param>
+    private void GetVariableNamesHelper(List<string> list, Node tempRoot)
+    {
+        if (tempRoot == null || tempRoot is ConstantNode)
+        {
+            return;
+        }
+
+        if (tempRoot is VariableNode)
+        {
+            var varName = (tempRoot as VariableNode).VariableName;
+            if (!list.Contains(varName))
+            {
+                list.Add(varName);
+            }
+        }
+
+        if (tempRoot is OperatorNode)
+        {
+            this.GetVariableNamesHelper(list, (tempRoot as OperatorNode).Left);
+            this.GetVariableNamesHelper(list, (tempRoot as OperatorNode).Right);
+        }
     }
 
     /// <summary>

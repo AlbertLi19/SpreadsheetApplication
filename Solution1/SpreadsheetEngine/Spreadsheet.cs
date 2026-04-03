@@ -13,26 +13,19 @@ using System.Runtime.CompilerServices;
 public class Spreadsheet : INotifyPropertyChanged
 {
     /// <summary>
-    /// Cell for spreadsheet, inherits Cell.
+    /// Num of columns.
     /// </summary>
-    private class SpreadsheetCell : Cell
-    {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SpreadsheetCell"/> class.
-        /// </summary>
-        /// <param name="rowIndex">Index of the row in the spreadsheet for the cell.</param>
-        /// <param name="columnIndex">Index of the column in the spreadsheet for the cell.</param>
-        public SpreadsheetCell(int rowIndex, int columnIndex)
-            : base(rowIndex, columnIndex)
-        {
-        }
-    }
-    
-    private Cell[,] cells;
-
     private int columnCount;
 
+    /// <summary>
+    /// Num of rows.
+    /// </summary>
     private int rowCount;
+
+    /// <summary>
+    /// 2d array of cells.
+    /// </summary>
+    private Cell[,] cells;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
@@ -115,28 +108,60 @@ public class Spreadsheet : INotifyPropertyChanged
         return this.GetCell(rowIndex, columnIndex);
     }
 
+    /// <summary>
+    /// Handles changes to a cell's properties and updates cell expressions and dependencies as needed.
+    /// </summary>
+    /// <remarks>This handler updates cell values and manages dependencies when a cell's text is modified,
+    /// particularly when the text represents an expression. It also propagates the PropertyChanged event to notify
+    /// listeners of changes.</remarks>
+    /// <param name="sender">The source of the event, expected to be a Cell instance whose property has changed.</param>
+    /// <param name="e">An object that contains the event data, specifying which property has changed.</param>
     private void CellChangeHandler(object? sender, PropertyChangedEventArgs e)
     {
-        if (sender is Cell c)
+        if (sender is Cell)
         {
+            var c = (Cell)sender;
             if (c.Text.Length > 1 && c.Text[0] == '=')
             {
-                Cell tempCell = this.GetCell(c.Text.Substring(1));
-                if (tempCell != null)
+                List<string> referencedVars = c.InitializeExpression(c.Text.Substring(1));
+                foreach (string s in referencedVars)
                 {
-                    c.Value = tempCell.Value;
+                    if (s.Length >= 2 && s[0] >= 'A' && s[0] <= 'Z')
+                    {
+                        Cell referencedCell = this.GetCell(s);
+                        if (referencedCell != null)
+                        {
+                            c.AddVariable(s, referencedCell.Evaluate());
+                            referencedCell.PropertyChanged += c.UpdateReference;
+                        }
+                    }
                 }
-                else
-                {
-                    c.Value = c.Text;
-                }
+
+                c.Value = c.Evaluate().ToString();
             }
             else
             {
-                c.Value = c.Text;
+                c.InitializeExpression(c.Text);
+                c.Value = c.Evaluate().ToString();
             }
         }
 
-        this.PropertyChanged?.Invoke(this, e);
+        this.PropertyChanged?.Invoke(sender, e);
+    }
+
+    /// <summary>
+    /// Cell for spreadsheet, inherits Cell.
+    /// </summary>
+    private class SpreadsheetCell : Cell
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SpreadsheetCell"/> class.
+        /// </summary>
+        /// <param name="rowIndex">Index of the row in the spreadsheet for the cell.</param>
+        /// <param name="columnIndex">Index of the column in the spreadsheet for the cell.</param>
+        public SpreadsheetCell(int rowIndex, int columnIndex)
+            : base(rowIndex, columnIndex)
+        {
+        }
     }
 }

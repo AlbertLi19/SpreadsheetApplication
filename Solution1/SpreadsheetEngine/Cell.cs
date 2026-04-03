@@ -13,6 +13,15 @@ using System.Text;
 public abstract class Cell : INotifyPropertyChanged
 {
     /// <summary>
+    /// Represents the underlying expression tree used for evaluating or manipulating expressions within the containing
+    /// class.
+    /// </summary>
+    /// <remarks>This field is intended for internal use and should not be accessed directly by consumers of
+    /// the class. Modifying the expression tree may affect the behavior of expression evaluation or transformation
+    /// methods.</remarks>
+    private ExpressionTree expressionTree;
+
+    /// <summary>
     /// The calculated expression from Text.
     /// </summary>
     private string value;
@@ -49,6 +58,22 @@ public abstract class Cell : INotifyPropertyChanged
     public int ColumnIndex { get; }
 
     /// <summary>
+    /// Gets the name of the cell in standard spreadsheet notation (for example, "A1").
+    /// </summary>
+    /// <remarks>The cell name is constructed using the column letter followed by the row number, both
+    /// starting from 1. For example, the cell at column index 0 and row index 0 is named "A1".</remarks>
+    public string Name
+    {
+        get
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.Append((char)('A' + this.ColumnIndex));
+            sb.Append((this.RowIndex + 1).ToString());
+            return sb.ToString();
+        }
+    }
+
+    /// <summary>
     /// Gets or sets plain text version of cell, only changing if the new text is different.
     /// </summary>
     public string Text
@@ -59,11 +84,24 @@ public abstract class Cell : INotifyPropertyChanged
         {
             if (this.text == value)
             {
-                return;
             }
+            else
+            {
+                this.text = value;
+                if (this.text.StartsWith("="))
+                {
+                    this.InitializeExpression(this.text.Substring(1));
+                    this.Value = this.Evaluate().ToString();
 
-            this.text = value;
-            this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
+                    // Evaluate expression.
+                }
+                else
+                {
+                    this.expressionTree = null;
+                }
+
+                this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
+            }
         }
     }
 
@@ -74,5 +112,76 @@ public abstract class Cell : INotifyPropertyChanged
     {
         get { return this.value; }
         internal set { this.value = value; }
+    }
+
+    /// <summary>
+    /// Evaluates the current expression and returns its calculated value.
+    /// </summary>
+    /// <remarks>If the expression is not set or an error occurs during evaluation, this method returns 0
+    /// instead of throwing an exception. This allows callers to handle invalid or missing expressions gracefully
+    /// without additional error handling.</remarks>
+    /// <returns>The result of evaluating the expression as a double. Returns 0 if the expression is invalid or an error occurs
+    /// during evaluation.</returns>
+    public double Evaluate()
+    {
+        try
+        {
+            if (this.expressionTree == null)
+            {
+                throw new Exception("Cell does not contain an expression.");
+            }
+
+            return this.expressionTree.Evaluate();
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    /// <summary>
+    /// Initializes the expression tree with the specified expression and returns the names of all variables used in the
+    /// expression.
+    /// </summary>
+    /// <param name="expression">The expression to initialize the expression tree with. Cannot be null.</param>
+    /// <returns>A list of strings containing the names of all variables found in the expression. The list will be empty if the
+    /// expression contains no variables.</returns>
+    public List<string> InitializeExpression(string expression)
+    {
+        if (this.expressionTree == null)
+        {
+            this.expressionTree = new ExpressionTree(expression);
+        }
+        else
+        {
+            this.expressionTree.Initialize(expression);
+        }
+
+        return this.expressionTree.GetVariableNames();
+    }
+
+    /// <summary>
+    /// Adds or updates a variable with the specified name and value in the expression tree.
+    /// </summary>
+    /// <param name="varName">The name of the variable to add or update. Cannot be null or empty.</param>
+    /// <param name="value">The value to assign to the variable.</param>
+    public void AddVariable(string varName, double value)
+    {
+        this.expressionTree.SetVariable(varName, value);
+    }
+
+    /// <summary>
+    /// Handles changes to a referenced cell and updates the current cell's value accordingly.
+    /// </summary>
+    /// <remarks>This method is typically used as an event handler for cell value changes in a
+    /// spreadsheet-like environment. It updates the internal expression tree and notifies listeners that the value has
+    /// changed.</remarks>
+    /// <param name="sender">The cell that triggered the event. Must be of type Cell.</param>
+    /// <param name="e">The event data associated with the property change.</param>
+    public void UpdateReference(object sender, EventArgs e)
+    {
+        this.expressionTree.SetVariable(((Cell)sender).Name, ((Cell)sender).Evaluate());
+        this.Value = this.Evaluate().ToString();
+        this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
     }
 }

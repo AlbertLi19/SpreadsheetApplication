@@ -1,0 +1,122 @@
+// <copyright file="Form1.cs" company="Albert Li 11871844">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Spreadsheet_Albert_Li_WinForms
+{
+    using SpreadsheetEngine;
+
+    /// <summary>
+    /// Represents the main form for the spreadsheet application, providing a user interface for viewing and editing
+    /// spreadsheet data.
+    /// </summary>
+    /// <remarks>This form initializes and manages the spreadsheet model and synchronizes its state with a
+    /// DataGridView control. It handles user interactions such as editing cell values and updates the display in
+    /// response to changes in the underlying spreadsheet data. The form is intended to be used as the primary window of
+    /// the application.</remarks>
+    public partial class Form1 : Form
+    {
+        /// <summary>
+        /// Represents the spreadsheet associated with this instance.
+        /// </summary>
+        private Spreadsheet spreadsheet;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Form1"/> class and sets up the spreadsheet and data grid event handlers.
+        /// </summary>
+        /// <remarks>This constructor configures the form's components, creates a spreadsheet with 50 rows
+        /// and 26 columns, and attaches event handlers for property changes and cell editing events. This ensures the
+        /// form is ready for user interaction upon creation.</remarks>
+        public Form1()
+        {
+            this.InitializeComponent();
+
+            this.spreadsheet = new Spreadsheet(50, 26);
+            this.InitializeDataGrid();
+            this.spreadsheet.PropertyChanged += this.EventHandler;
+            this.dataGridView1.CellBeginEdit += this.CellBeginEdit;
+            this.dataGridView1.CellEndEdit += this.CellEndEdit;
+        }
+
+        /// <summary>
+        /// Handles the event that occurs when the form is loaded.
+        /// </summary>
+        /// <param name="sender">The source of the event, typically the form being loaded.</param>
+        /// <param name="e">An EventArgs object that contains the event data.</param>
+        private void Form1_Load(object sender, EventArgs e)
+        {
+        }
+
+        /// <summary>
+        /// Initializes the data grid with predefined columns, rows, and headers, and populates it with values from the
+        /// spreadsheet.
+        /// </summary>
+        /// <remarks>This method configures the data grid to display a spreadsheet-like layout, setting
+        /// column headers to letters (A–Z) and row headers to numbers (1–50). It also fills each cell with the
+        /// corresponding value from the underlying spreadsheet data source. Call this method to reset or refresh the
+        /// grid's structure and content.</remarks>
+        private void InitializeDataGrid()
+        {
+            this.dataGridView1.ColumnCount = 26;
+            this.dataGridView1.RowCount = 50;
+            for (int i = 0; i < this.dataGridView1.ColumnCount; i++)
+            {
+                this.dataGridView1.Columns[i].HeaderText = ((char)('A' + i)).ToString();
+            }
+
+            for (int i = 0; i < this.dataGridView1.RowCount; i++)
+            {
+                this.dataGridView1.Rows[i].HeaderCell.Value = (i + 1).ToString();
+            }
+
+            for (int i = 0; i < this.dataGridView1.RowCount; i++)
+            {
+                for (int j = 0; j < this.dataGridView1.ColumnCount; j++)
+                {
+                    this.dataGridView1.Rows[i].Cells[j].Value = this.spreadsheet.GetCell(i, j).Value;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Handles cell-related events and updates the corresponding cell value in the data grid view.
+        /// </summary>
+        /// <remarks>This handler updates the value of a cell in the data grid view when the event is
+        /// raised by a Cell instance. If the sender is not a Cell, the method performs no action.</remarks>
+        /// <param name="sender">The source of the event. Must be a Cell instance to update the data grid view.</param>
+        /// <param name="e">An EventArgs object that contains the event data.</param>
+        private void EventHandler(object sender, EventArgs e)
+        {
+            if (sender is Cell)
+            {
+                this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Value = ((Cell)sender).Value;
+            }
+        }
+
+        /// <summary>
+        /// Handles the event that occurs when a cell enters edit mode in the DataGridView.
+        /// </summary>
+        /// <remarks>This method synchronizes the cell's display value with the underlying spreadsheet
+        /// data when editing begins.</remarks>
+        /// <param name="sender">The source of the event, typically the DataGridView control.</param>
+        /// <param name="e">A DataGridViewCellCancelEventArgs that contains the event data, including the row and column indexes of the
+        /// cell being edited.</param>
+        private void CellBeginEdit(object sender, DataGridViewCellCancelEventArgs e)
+        {
+            this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text;
+        }
+
+        /// <summary>
+        /// Handles the completion of cell editing in the data grid and updates the corresponding cell in the
+        /// spreadsheet model.
+        /// </summary>
+        /// <remarks>This method should be attached to the CellEndEdit event of a DataGridView to
+        /// synchronize user edits with the underlying spreadsheet data model.</remarks>
+        /// <param name="sender">The source of the event, typically the data grid view control.</param>
+        /// <param name="e">A DataGridViewCellEventArgs that contains the row and column indexes of the edited cell.</param>
+        private void CellEndEdit(object sender, DataGridViewCellEventArgs e)
+        {
+            this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text = this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value.ToString();
+        }
+    }
+}

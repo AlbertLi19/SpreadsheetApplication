@@ -2,6 +2,8 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using System.Collections.Generic;
+
 namespace Spreadsheet_Albert_Li.ViewModels;
 
 using System;
@@ -20,7 +22,7 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
 {
     private Spreadsheet spreadsheet;
 
-    private ObservableCollection<CellRow> spreadsheetData;
+    private ObservableCollection<List<Cell>> spreadsheetData;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
@@ -35,7 +37,7 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
     /// <summary>
     /// Gets or sets ObservableCollection that holds a list of cell rows, each to be bound.
     /// </summary>
-    public ObservableCollection<CellRow> SpreadsheetData
+    public ObservableCollection<List<Cell>> SpreadsheetData
     {
         get => this.spreadsheetData;
         set => this.RaiseAndSetIfChanged(ref this.spreadsheetData, value);
@@ -80,7 +82,7 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
                 new DataGridTextColumn
             {
                 Header = (char)('A' + i),
-                Binding = new Binding($"Cells[{i}].Value"),
+                Binding = new Binding($"[{i}].Value"),
             });
         }
     }
@@ -94,18 +96,17 @@ public class MainWindowViewModel : ViewModelBase, IActivatableViewModel
         const int columnCount = 'Z' - 'A' + 1;
 
         this.spreadsheet = new Spreadsheet(rowCount, columnCount);
-        this.spreadsheetData = new ObservableCollection<CellRow>();
+        this.spreadsheetData = new ObservableCollection<List<Cell>>();
 
         foreach (var rowIndex in Enumerable.Range(0, rowCount))
         {
-            var row = new Cell[columnCount];
+            var list = new List<Cell>();
             foreach (var columnIndex in Enumerable.Range(0, columnCount))
             {
-                row[columnIndex] = this.spreadsheet.Cells[rowIndex, columnIndex];
+                list.Add(this.spreadsheet.Cells[rowIndex, columnIndex]);
             }
 
-            var cellRow = new CellRow(row);
-            this.spreadsheetData.Add(cellRow);
+            this.spreadsheetData.Add(list);
         }
     }
 
