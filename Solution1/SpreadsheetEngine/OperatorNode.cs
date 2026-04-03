@@ -12,6 +12,16 @@ namespace SpreadsheetEngine;
 internal abstract class OperatorNode : Node
 {
     /// <summary>
+    /// Gets operator as char.
+    /// </summary>
+    internal static char Operator { get; }
+
+    /// <summary>
+    /// Gets precedence as int.
+    /// </summary>
+    internal abstract int Precedence { get; }
+
+    /// <summary>
     /// Gets or sets left child.
     /// </summary>
     internal Node? Left { get; set; }
@@ -20,10 +30,6 @@ internal abstract class OperatorNode : Node
     /// Gets or sets right child.
     /// </summary>
     internal Node? Right { get; set; }
-
-    internal static char Operator { get; }
-
-    internal abstract int Precedence { get; }
 
     /*
     /// <summary>

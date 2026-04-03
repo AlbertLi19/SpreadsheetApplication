@@ -166,7 +166,6 @@ public class ExpressionTreeTests
     {
         ExpressionTree tree = new ExpressionTree("2++3");
         Assert.That(tree.Evaluate(), Is.EqualTo(0));
-        //Assert.Throws<InvalidOperationException>(() => new ExpressionTree("2++3"));
     }
 
     /// <summary>
@@ -177,7 +176,6 @@ public class ExpressionTreeTests
     {
         ExpressionTree tree = new ExpressionTree("2+");
         Assert.That(tree.Evaluate(), Is.EqualTo(0));
-        //Assert.Throws<InvalidOperationException>(() => new ExpressionTree("2+"));
     }
 
     /// <summary>
@@ -202,7 +200,7 @@ public class ExpressionTreeTests
         var arr = tree.GetVariableNames();
         Assert.That(arr.Contains("a3") && arr.Contains("a2") && arr.Contains("b5") && arr.Count == 3);
     }
-    
+
     /// <summary>
     /// Tests that the GetVariableNames method returns an empty collection when the expression contains no variables.
     /// </summary>
