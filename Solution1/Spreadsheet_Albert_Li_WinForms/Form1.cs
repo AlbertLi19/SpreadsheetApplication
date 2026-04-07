@@ -5,6 +5,7 @@
 namespace Spreadsheet_Albert_Li_WinForms
 {
     using SpreadsheetEngine;
+    using static System.Net.Mime.MediaTypeNames;
 
     /// <summary>
     /// Represents the main form for the spreadsheet application, providing a user interface for viewing and editing
@@ -115,6 +116,26 @@ namespace Spreadsheet_Albert_Li_WinForms
         private void CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
             this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text = this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value.ToString();
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            Int32 selectedCellCount = dataGridView1.GetCellCount(DataGridViewElementStates.Selected);
+            if (selectedCellCount > 0)
+            {
+                ColorDialog Dialog = new ColorDialog();
+                Dialog.AllowFullOpen = false;
+                Dialog.ShowHelp = true;
+                if (colorDialog1.ShowDialog() == DialogResult.OK)
+                {
+                    for (int i = 0; i < selectedCellCount; i++)
+                    {
+                        int row = dataGridView1.SelectedCells[i].RowIndex;
+                        int column = dataGridView1.SelectedCells[i].ColumnIndex;
+                        this.spreadsheet.GetCell(row, column).BGColor = (uint)colorDialog1.Color.ToArgb();
+                    }
+                }
+            }
         }
     }
 }

@@ -162,6 +162,7 @@ public class Spreadsheet : INotifyPropertyChanged
         public SpreadsheetCell(int rowIndex, int columnIndex)
             : base(rowIndex, columnIndex)
         {
+            this.BGColor = 0;
         }
     }
 }

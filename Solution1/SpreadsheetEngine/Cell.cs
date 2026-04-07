@@ -57,9 +57,9 @@ public abstract class Cell : INotifyPropertyChanged
     /// </summary>
     public int ColumnIndex { get; }
 
-    public uint BGColor { get; internal set
+    public uint BGColor { get; set
         {
-            this.BGColor = value;
+            field = value;
             this.PropertyChanged(this, new PropertyChangedEventArgs("BGColor"));
         }
     }
