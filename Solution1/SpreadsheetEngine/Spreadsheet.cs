@@ -120,29 +120,35 @@ public class Spreadsheet : INotifyPropertyChanged
     {
         if (sender is Cell)
         {
-            var c = (Cell)sender;
-            if (c.Text.Length > 1 && c.Text[0] == '=')
+            if (e.PropertyName == "BGColor")
             {
-                List<string> referencedVars = c.InitializeExpression(c.Text.Substring(1));
-                foreach (string s in referencedVars)
-                {
-                    if (s.Length >= 2 && s[0] >= 'A' && s[0] <= 'Z')
-                    {
-                        Cell referencedCell = this.GetCell(s);
-                        if (referencedCell != null)
-                        {
-                            c.AddVariable(s, referencedCell.Evaluate());
-                            referencedCell.PropertyChanged += c.UpdateReference;
-                        }
-                    }
-                }
-
-                c.Value = c.Evaluate().ToString();
             }
             else
             {
-                c.InitializeExpression(c.Text);
-                c.Value = c.Evaluate().ToString();
+                var c = (Cell)sender;
+                if (c.Text.Length > 1 && c.Text[0] == '=')
+                {
+                    List<string> referencedVars = c.InitializeExpression(c.Text.Substring(1));
+                    foreach (string s in referencedVars)
+                    {
+                        if (s.Length >= 2 && s[0] >= 'A' && s[0] <= 'Z')
+                        {
+                            Cell referencedCell = this.GetCell(s);
+                            if (referencedCell != null)
+                            {
+                                c.AddVariable(s, referencedCell.Evaluate());
+                                referencedCell.PropertyChanged += c.UpdateReference;
+                            }
+                        }
+                    }
+
+                    c.Value = c.Evaluate().ToString();
+                }
+                else
+                {
+                    c.InitializeExpression(c.Text);
+                    c.Value = c.Evaluate().ToString();
+                }
             }
         }
 
