@@ -57,6 +57,13 @@ public abstract class Cell : INotifyPropertyChanged
     /// </summary>
     public int ColumnIndex { get; }
 
+    public uint BGColor { get; internal set
+        {
+            this.BGColor = value;
+            this.PropertyChanged(this, new PropertyChangedEventArgs("BGColor"));
+        }
+    }
+
     /// <summary>
     /// Gets the name of the cell in standard spreadsheet notation (for example, "A1").
     /// </summary>
