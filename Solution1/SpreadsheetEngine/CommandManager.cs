@@ -4,7 +4,7 @@ using System.Text;
 
 namespace SpreadsheetEngine
 {
-    internal class CommandManager
+    public class CommandManager
     {
         private Stack<ICommand> undoStack;
 

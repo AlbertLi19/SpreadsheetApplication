@@ -6,6 +6,7 @@ namespace SpreadsheetEngine;
 
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
 
 /// <summary>
 /// Spreadsheet that holds 2d array of cells.
@@ -74,6 +75,8 @@ public class Spreadsheet : INotifyPropertyChanged
         set { this.cells = value; }
     }
 
+    public CommandManager CommandManager { get; } = new CommandManager();
+
     /// <summary>
     /// Gets the cell at the given row and column indexes.
     /// </summary>
@@ -106,6 +109,23 @@ public class Spreadsheet : INotifyPropertyChanged
         int columnIndex = cellName[0] - 'A';
         int rowIndex = int.Parse(cellName.Substring(1)) - 1;
         return this.GetCell(rowIndex, columnIndex);
+    }
+
+    public void ChangeCellText(int rowIndex, int columnIndex, string newText)
+    {
+        Cell cell = this.GetCell(rowIndex, columnIndex);
+        if (cell != null)
+        {
+            var command = new ChangeCellTextCommand(cell, newText);
+            this.CommandManager.Execute(command);
+        }
+    }
+
+    public void ChangeCellBGColor(IEnumerable<(int row, int col)> cells, uint newColor)
+    {
+        var commands = cells.Select(cell => new ChangeCellColorCommand(this.GetCell(cell.row, cell.col), newColor));
+        var compositeCommand = new CompositeCommand(commands);
+        this.CommandManager.Execute(compositeCommand);
     }
 
     /// <summary>
