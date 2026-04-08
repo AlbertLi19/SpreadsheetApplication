@@ -115,9 +115,14 @@ namespace Spreadsheet_Albert_Li_WinForms
         /// <param name="e">A DataGridViewCellEventArgs that contains the row and column indexes of the edited cell.</param>
         private void CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
-            this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text = this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value.ToString();
+            var newText = this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value.ToString();
+            var command = new ChangeCellTextCommand(this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex), newText);
+            this.spreadsheet.CommandManager.Execute(command);
+            //this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text = newText;
+            UpdateUndoRedo();
         }
 
+        // Change Color of selected cells
         private void button1_Click(object sender, EventArgs e)
         {
             Int32 selectedCellCount = dataGridView1.GetCellCount(DataGridViewElementStates.Selected);
@@ -132,10 +137,31 @@ namespace Spreadsheet_Albert_Li_WinForms
                     {
                         int row = dataGridView1.SelectedCells[i].RowIndex;
                         int column = dataGridView1.SelectedCells[i].ColumnIndex;
+
                         this.spreadsheet.GetCell(row, column).BGColor = (uint)colorDialog1.Color.ToArgb();
                     }
                 }
             }
+            //`UpdateUndoRedo();
+        }
+
+        // Undo 
+        private void button2_Click(object sender, EventArgs e)
+        {
+            this.spreadsheet.CommandManager.Undo();
+            UpdateUndoRedo();
+        }
+
+        private void UpdateUndoRedo()
+        {
+            button2.Enabled = this.spreadsheet.CommandManager.CanUndo;
+            Redo.Enabled = this.spreadsheet.CommandManager.CanRedo;
+        }
+
+        private void Redo_Click(object sender, EventArgs e)
+        {
+            this.spreadsheet.CommandManager.Redo();
+            UpdateUndoRedo();
         }
     }
 }

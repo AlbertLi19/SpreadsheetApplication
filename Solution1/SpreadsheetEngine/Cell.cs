@@ -105,6 +105,7 @@ public abstract class Cell : INotifyPropertyChanged
                 else
                 {
                     this.expressionTree = null;
+                    this.Value = value;
                 }
 
                 this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));

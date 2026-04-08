@@ -6,9 +6,9 @@ namespace SpreadsheetEngine
 {
     public class CommandManager
     {
-        private Stack<ICommand> undoStack;
+        private Stack<ICommand> undoStack = new Stack<ICommand>();
 
-        private Stack<ICommand> redoStack;
+        private Stack<ICommand> redoStack = new Stack<ICommand>();
 
         public bool CanUndo => this.undoStack.Count > 0;
 
