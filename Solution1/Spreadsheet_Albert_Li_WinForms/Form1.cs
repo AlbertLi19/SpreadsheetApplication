@@ -88,8 +88,12 @@ namespace Spreadsheet_Albert_Li_WinForms
         /// <param name="e">An EventArgs object that contains the event data.</param>
         private void EventHandler(object sender, EventArgs e)
         {
+            this.dataGridView1.CurrentCell = dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex];
+            //this.dataGridView1.BeginEdit(true);
             this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Value = ((Cell)sender).Value;
             this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Style.BackColor = System.Drawing.Color.FromArgb((int)((Cell)sender).BGColor);
+            this.dataGridView1.UpdateCellValue(((Cell)sender).ColumnIndex, ((Cell)sender).RowIndex);
+            //this.dataGridView1.EndEdit();
         }
 
         /// <summary>
@@ -142,11 +146,11 @@ namespace Spreadsheet_Albert_Li_WinForms
                     }
                 }
             }
-            //`UpdateUndoRedo();
+            //UpdateUndoRedo();
         }
 
         // Undo 
-        private void button2_Click(object sender, EventArgs e)
+        private void Undo_Click(object sender, EventArgs e)
         {
             this.spreadsheet.CommandManager.Undo();
             UpdateUndoRedo();
@@ -154,7 +158,7 @@ namespace Spreadsheet_Albert_Li_WinForms
 
         private void UpdateUndoRedo()
         {
-            button2.Enabled = this.spreadsheet.CommandManager.CanUndo;
+            Undo.Enabled = this.spreadsheet.CommandManager.CanUndo;
             Redo.Enabled = this.spreadsheet.CommandManager.CanRedo;
         }
 

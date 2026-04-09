@@ -31,7 +31,7 @@
             dataGridView1 = new DataGridView();
             ChangeColor = new Button();
             colorDialog1 = new ColorDialog();
-            button2 = new Button();
+            Undo = new Button();
             Redo = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
@@ -56,15 +56,15 @@
             ChangeColor.UseVisualStyleBackColor = true;
             ChangeColor.Click += button1_Click;
             // 
-            // button2
+            // Undo
             // 
-            button2.Location = new Point(219, 2);
-            button2.Name = "button2";
-            button2.Size = new Size(115, 40);
-            button2.TabIndex = 2;
-            button2.Text = "Undo";
-            button2.UseVisualStyleBackColor = true;
-            button2.Click += button2_Click;
+            Undo.Location = new Point(219, 2);
+            Undo.Name = "Undo";
+            Undo.Size = new Size(115, 40);
+            Undo.TabIndex = 2;
+            Undo.Text = "Undo";
+            Undo.UseVisualStyleBackColor = true;
+            Undo.Click += Undo_Click;
             // 
             // Redo
             // 
@@ -82,7 +82,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1385, 809);
             Controls.Add(Redo);
-            Controls.Add(button2);
+            Controls.Add(Undo);
             Controls.Add(ChangeColor);
             Controls.Add(dataGridView1);
             Name = "Form1";
@@ -97,7 +97,7 @@
         private DataGridView dataGridView1;
         private Button ChangeColor;
         private ColorDialog colorDialog1;
-        private Button button2;
+        private Button Undo;
         private Button Redo;
     }
 }
