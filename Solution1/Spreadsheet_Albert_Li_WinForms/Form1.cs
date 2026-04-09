@@ -91,7 +91,6 @@ namespace Spreadsheet_Albert_Li_WinForms
             this.dataGridView1.CurrentCell = dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex];
             //this.dataGridView1.BeginEdit(true);
             this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Value = ((Cell)sender).Value;
-            this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Style.BackColor = System.Drawing.Color.FromArgb((int)((Cell)sender).BGColor);
             this.dataGridView1.UpdateCellValue(((Cell)sender).ColumnIndex, ((Cell)sender).RowIndex);
             //this.dataGridView1.EndEdit();
         }
@@ -107,6 +106,7 @@ namespace Spreadsheet_Albert_Li_WinForms
         private void CellBeginEdit(object sender, DataGridViewCellCancelEventArgs e)
         {
             this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text;
+            this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Style.BackColor = System.Drawing.Color.FromArgb(Color.White.ToArgb());
         }
 
         /// <summary>
