@@ -89,7 +89,8 @@ namespace Spreadsheet_Albert_Li_WinForms
         private void EventHandler(object sender, EventArgs e)
         {
             this.dataGridView1.CurrentCell = dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex];
-            //this.dataGridView1.BeginEdit(true);
+            //this.dataGridView1.BeginEdit(true
+            this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Value = string.Empty;
             this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Value = ((Cell)sender).Value;
             this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Style.BackColor = System.Drawing.Color.FromArgb((int)((Cell)sender).BGColor);
             this.dataGridView1.UpdateCellValue(((Cell)sender).ColumnIndex, ((Cell)sender).RowIndex);
@@ -122,6 +123,7 @@ namespace Spreadsheet_Albert_Li_WinForms
         {
             var newText = this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value.ToString();
             var command = new ChangeCellTextCommand(this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex), newText);
+            this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Style.BackColor = System.Drawing.Color.FromArgb((int)this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).BGColor);
             this.spreadsheet.CommandManager.Execute(command);
             //this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text = newText;
             UpdateUndoRedo();
@@ -139,13 +141,18 @@ namespace Spreadsheet_Albert_Li_WinForms
                 if (colorDialog1.ShowDialog() == DialogResult.OK)
                 {
                     var selectedCells = dataGridView1.SelectedCells;
+                    var commands = new List<ICommand>();
                     for (int i = 0; i < selectedCellCount; i++)
                     {
                         int row = selectedCells[i].RowIndex;
                         int column = selectedCells[i].ColumnIndex;
-
-                        this.spreadsheet.GetCell(row, column).BGColor = (uint)colorDialog1.Color.ToArgb();
+                        var cell = this.spreadsheet.GetCell(row, column);
+                        var changeColorCommand = new ChangeCellColorCommand(cell, (uint)colorDialog1.Color.ToArgb());
+                        commands.Add(changeColorCommand);
                     }
+                    var compositeCommand = new CompositeCommand(commands);
+                    this.spreadsheet.CommandManager.Execute(compositeCommand);
+                    UpdateUndoRedo();
                 }
             }
             //UpdateUndoRedo();
