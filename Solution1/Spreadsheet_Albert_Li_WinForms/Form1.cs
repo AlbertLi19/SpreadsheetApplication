@@ -91,6 +91,7 @@ namespace Spreadsheet_Albert_Li_WinForms
             this.dataGridView1.CurrentCell = dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex];
             //this.dataGridView1.BeginEdit(true);
             this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Value = ((Cell)sender).Value;
+            this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Style.BackColor = System.Drawing.Color.FromArgb((int)((Cell)sender).BGColor);
             this.dataGridView1.UpdateCellValue(((Cell)sender).ColumnIndex, ((Cell)sender).RowIndex);
             //this.dataGridView1.EndEdit();
         }
@@ -137,10 +138,11 @@ namespace Spreadsheet_Albert_Li_WinForms
                 Dialog.ShowHelp = true;
                 if (colorDialog1.ShowDialog() == DialogResult.OK)
                 {
+                    var selectedCells = dataGridView1.SelectedCells;
                     for (int i = 0; i < selectedCellCount; i++)
                     {
-                        int row = dataGridView1.SelectedCells[i].RowIndex;
-                        int column = dataGridView1.SelectedCells[i].ColumnIndex;
+                        int row = selectedCells[i].RowIndex;
+                        int column = selectedCells[i].ColumnIndex;
 
                         this.spreadsheet.GetCell(row, column).BGColor = (uint)colorDialog1.Color.ToArgb();
                     }

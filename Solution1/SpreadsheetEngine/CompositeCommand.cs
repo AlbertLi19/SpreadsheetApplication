@@ -28,5 +28,19 @@ namespace SpreadsheetEngine
                 this.commands[i].Undo();
             }
         }
+
+        public string Description
+        {
+            get
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine("Composite Command:");
+                foreach (ICommand command in this.commands)
+                {
+                    sb.AppendLine($"  - {command.Description}");
+                }
+                return sb.ToString();
+            }
+        }
     }
 }

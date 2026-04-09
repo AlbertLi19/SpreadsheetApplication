@@ -59,8 +59,11 @@ public abstract class Cell : INotifyPropertyChanged
 
     public uint BGColor { get; set
         {
-            field = value;
-            this.PropertyChanged(this, new PropertyChangedEventArgs("BGColor"));
+            if (field != value)
+            {
+                field = value;
+                this.PropertyChanged(this, new PropertyChangedEventArgs("BGColor"));
+            }
         }
     }
 

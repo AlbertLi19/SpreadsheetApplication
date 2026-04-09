@@ -22,5 +22,7 @@ namespace SpreadsheetEngine
         public void Execute() => this.cell.Text = this.newText;
 
         public void Undo() => this.cell.Text = this.oldText;
+
+        public string Description => $"Change cell ({this.cell.RowIndex}, {this.cell.ColumnIndex}) text from '{this.oldText}' to '{this.newText}'";
     }
 }

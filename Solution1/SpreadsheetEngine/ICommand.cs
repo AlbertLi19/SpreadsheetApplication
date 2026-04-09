@@ -9,5 +9,7 @@ namespace SpreadsheetEngine
         public void Execute();
 
         public void Undo();
+
+        public string Description { get; }
     }
 }
