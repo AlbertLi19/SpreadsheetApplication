@@ -37,6 +37,9 @@ namespace Spreadsheet_Albert_Li_WinForms
             this.spreadsheet.PropertyChanged += this.EventHandler;
             this.dataGridView1.CellBeginEdit += this.CellBeginEdit;
             this.dataGridView1.CellEndEdit += this.CellEndEdit;
+            //this.dataGridView1.CellLeave += this.CellLeave;
+            Undo.Enabled = false;
+            Redo.Enabled = false;
         }
 
         /// <summary>
@@ -88,12 +91,14 @@ namespace Spreadsheet_Albert_Li_WinForms
         /// <param name="e">An EventArgs object that contains the event data.</param>
         private void EventHandler(object sender, EventArgs e)
         {
-            this.dataGridView1.CurrentCell = dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex];
-            //this.dataGridView1.BeginEdit(true
+            var originalCell = dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex];
+            this.dataGridView1.CurrentCell = originalCell;
+            //this.dataGridView1.BeginEdit(true);
             this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Value = string.Empty;
             this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Value = ((Cell)sender).Value;
             this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Style.BackColor = System.Drawing.Color.FromArgb((int)((Cell)sender).BGColor);
             this.dataGridView1.UpdateCellValue(((Cell)sender).ColumnIndex, ((Cell)sender).RowIndex);
+            this.dataGridView1.InvalidateCell(originalCell);
             //this.dataGridView1.EndEdit();
         }
 
@@ -127,6 +132,12 @@ namespace Spreadsheet_Albert_Li_WinForms
             this.spreadsheet.CommandManager.Execute(command);
             //this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text = newText;
             UpdateUndoRedo();
+        }
+
+        private void CellLeave(object sender, DataGridViewCellEventArgs e)
+        {
+            this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Value;
+            this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Style.BackColor = System.Drawing.Color.FromArgb((int)this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).BGColor);
         }
 
         // Change Color of selected cells

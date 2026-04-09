@@ -52,15 +52,18 @@ public class ExpressionTree
     /// </summary>
     /// <param name="variableName">Name of variable as string.</param>
     /// <param name="variableValue">Value of variable as double.</param>
-    public void SetVariable(string variableName, double variableValue)
+    public void SetVariable(string variableName, double? variableValue)
     {
-        if (!this.Variables.ContainsKey(variableName))
+        if (variableValue != null)
         {
-            this.Variables.Add(variableName, variableValue);
-        }
-        else
-        {
-            this.Variables[variableName] = variableValue;
+            if (!this.Variables.ContainsKey(variableName))
+            {
+                this.Variables.Add(variableName, (double)variableValue);
+            }
+            else
+            {
+                this.Variables[variableName] = (double)variableValue;
+            }
         }
     }
 
@@ -68,11 +71,11 @@ public class ExpressionTree
     /// Calculates the expression by calling recursive helper method.
     /// </summary>
     /// <returns>Returns expression value as double.</returns>
-    public double Evaluate()
+    public double? Evaluate()
     {
         if (this.root == null)
         {
-            return 0;
+            return null;
         }
 
         return this.root.Evaluate();

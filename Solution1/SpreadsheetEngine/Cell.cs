@@ -57,11 +57,15 @@ public abstract class Cell : INotifyPropertyChanged
     /// </summary>
     public int ColumnIndex { get; }
 
-    public uint BGColor { get; set
+    private uint bgColor = 0xFFFFFFFF;
+
+    public uint BGColor { 
+        get => this.bgColor;
+        set
         {
-            if (field != value)
+            if (this.bgColor != value)
             {
-                field = value;
+                this.bgColor = value;
                 this.PropertyChanged(this, new PropertyChangedEventArgs("BGColor"));
             }
         }
@@ -133,7 +137,7 @@ public abstract class Cell : INotifyPropertyChanged
     /// without additional error handling.</remarks>
     /// <returns>The result of evaluating the expression as a double. Returns 0 if the expression is invalid or an error occurs
     /// during evaluation.</returns>
-    public double Evaluate()
+    public double? Evaluate()
     {
         try
         {
@@ -146,7 +150,7 @@ public abstract class Cell : INotifyPropertyChanged
         }
         catch
         {
-            return 0;
+            return null;
         }
     }
 
@@ -176,7 +180,7 @@ public abstract class Cell : INotifyPropertyChanged
     /// </summary>
     /// <param name="varName">The name of the variable to add or update. Cannot be null or empty.</param>
     /// <param name="value">The value to assign to the variable.</param>
-    public void AddVariable(string varName, double value)
+    public void AddVariable(string varName, double? value)
     {
         this.expressionTree.SetVariable(varName, value);
     }
