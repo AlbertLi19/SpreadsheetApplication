@@ -32,6 +32,11 @@ public abstract class Cell : INotifyPropertyChanged
     private string text;
 
     /// <summary>
+    /// Color of the cell, represented as a 32-bit unsigned integer in ARGB format (Alpha, Red, Green, Blue).
+    /// </summary>
+    private uint bgColor = 0xFFFFFFFF;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="Cell"/> class.
     /// </summary>
     /// <param name="rowIndex">Index of row.</param>
@@ -56,6 +61,22 @@ public abstract class Cell : INotifyPropertyChanged
     /// Gets column index of the cell.
     /// </summary>
     public int ColumnIndex { get; }
+
+    /// <summary>
+    /// Gets or sets the background color of the cell. The color is represented as a 32-bit unsigned integer in ARGB format (Alpha, Red, Green, Blue).
+    /// </summary>
+    public uint BGColor
+    {
+        get => this.bgColor;
+        set
+        {
+            if (this.bgColor != value)
+            {
+                this.bgColor = value;
+                this.PropertyChanged(this, new PropertyChangedEventArgs("BGColor"));
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the name of the cell in standard spreadsheet notation (for example, "A1").
@@ -98,6 +119,7 @@ public abstract class Cell : INotifyPropertyChanged
                 else
                 {
                     this.expressionTree = null;
+                    this.Value = value;
                 }
 
                 this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
@@ -122,7 +144,7 @@ public abstract class Cell : INotifyPropertyChanged
     /// without additional error handling.</remarks>
     /// <returns>The result of evaluating the expression as a double. Returns 0 if the expression is invalid or an error occurs
     /// during evaluation.</returns>
-    public double Evaluate()
+    public double? Evaluate()
     {
         try
         {
@@ -135,7 +157,7 @@ public abstract class Cell : INotifyPropertyChanged
         }
         catch
         {
-            return 0;
+            return null;
         }
     }
 
@@ -165,7 +187,7 @@ public abstract class Cell : INotifyPropertyChanged
     /// </summary>
     /// <param name="varName">The name of the variable to add or update. Cannot be null or empty.</param>
     /// <param name="value">The value to assign to the variable.</param>
-    public void AddVariable(string varName, double value)
+    public void AddVariable(string varName, double? value)
     {
         this.expressionTree.SetVariable(varName, value);
     }

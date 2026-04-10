@@ -29,6 +29,10 @@
         private void InitializeComponent()
         {
             dataGridView1 = new DataGridView();
+            ChangeColor = new Button();
+            colorDialog1 = new ColorDialog();
+            Undo = new Button();
+            Redo = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -37,16 +41,49 @@
             dataGridView1.AllowUserToAddRows = false;
             dataGridView1.AllowUserToDeleteRows = false;
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView1.Location = new Point(2, 0);
+            dataGridView1.Location = new Point(2, 48);
             dataGridView1.Name = "dataGridView1";
-            dataGridView1.Size = new Size(1383, 808);
+            dataGridView1.Size = new Size(1383, 760);
             dataGridView1.TabIndex = 0;
+            // 
+            // ChangeColor
+            // 
+            ChangeColor.Location = new Point(2, 2);
+            ChangeColor.Name = "ChangeColor";
+            ChangeColor.Size = new Size(211, 40);
+            ChangeColor.TabIndex = 1;
+            ChangeColor.Text = "Change Color";
+            ChangeColor.UseVisualStyleBackColor = true;
+            ChangeColor.Click += ChangeColor_Click;
+            // 
+            // Undo
+            // 
+            Undo.Location = new Point(219, 2);
+            Undo.Name = "Undo";
+            Undo.Size = new Size(115, 40);
+            Undo.TabIndex = 2;
+            Undo.Text = "Undo";
+            Undo.UseVisualStyleBackColor = true;
+            Undo.Click += Undo_Click;
+            // 
+            // Redo
+            // 
+            Redo.Location = new Point(366, 10);
+            Redo.Name = "Redo";
+            Redo.Size = new Size(105, 35);
+            Redo.TabIndex = 3;
+            Redo.Text = "Redo";
+            Redo.UseVisualStyleBackColor = true;
+            Redo.Click += Redo_Click;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1385, 809);
+            Controls.Add(Redo);
+            Controls.Add(Undo);
+            Controls.Add(ChangeColor);
             Controls.Add(dataGridView1);
             Name = "Form1";
             Text = "Form1";
@@ -58,5 +95,9 @@
         #endregion
 
         private DataGridView dataGridView1;
+        private Button ChangeColor;
+        private ColorDialog colorDialog1;
+        private Button Undo;
+        private Button Redo;
     }
 }

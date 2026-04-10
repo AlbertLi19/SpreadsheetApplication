@@ -6,6 +6,7 @@ namespace SpreadsheetEngine;
 
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
 
 /// <summary>
 /// Spreadsheet that holds 2d array of cells.
@@ -75,6 +76,11 @@ public class Spreadsheet : INotifyPropertyChanged
     }
 
     /// <summary>
+    /// Gets command manager for the spreadsheet, which manages the execution and undo/redo of commands that modify the spreadsheet's state.
+    /// </summary>
+    public CommandManager CommandManager { get; } = new CommandManager();
+
+    /// <summary>
     /// Gets the cell at the given row and column indexes.
     /// </summary>
     /// <param name="rowIndex">Index of the row that the cell is located at.</param>
@@ -109,6 +115,36 @@ public class Spreadsheet : INotifyPropertyChanged
     }
 
     /// <summary>
+    /// Changes the text of the cell at the specified row and column indexes to the new text provided,
+    /// using a command pattern to allow for undo/redo functionality.
+    /// </summary>
+    /// <param name="rowIndex">Index of the row that the cell is located at.</param>
+    /// <param name="columnIndex">Index of the column that the cell is located at.</param>
+    /// <param name="newText">The new text to set for the cell.</param>
+    public void ChangeCellText(int rowIndex, int columnIndex, string newText)
+    {
+        Cell cell = this.GetCell(rowIndex, columnIndex);
+        if (cell != null)
+        {
+            var command = new ChangeCellTextCommand(cell, newText);
+            this.CommandManager.Execute(command);
+        }
+    }
+
+    /// <summary>
+    /// Changes the background color of the specified cells to the new color provided, using a command pattern
+    /// to allow for undo/redo functionality.
+    /// </summary>
+    /// <param name="cells">A collection of tuples representing the row and column indexes of the cells to change.</param>
+    /// <param name="newColor">The new background color to set for the specified cells.</param>
+    public void ChangeCellBGColor(IEnumerable<(int Row, int Col)> cells, uint newColor)
+    {
+        var commands = cells.Select(cell => new ChangeCellColorCommand(this.GetCell(cell.Row, cell.Col), newColor));
+        var compositeCommand = new CompositeCommand(commands);
+        this.CommandManager.Execute(compositeCommand);
+    }
+
+    /// <summary>
     /// Handles changes to a cell's properties and updates cell expressions and dependencies as needed.
     /// </summary>
     /// <remarks>This handler updates cell values and manages dependencies when a cell's text is modified,
@@ -120,29 +156,35 @@ public class Spreadsheet : INotifyPropertyChanged
     {
         if (sender is Cell)
         {
-            var c = (Cell)sender;
-            if (c.Text.Length > 1 && c.Text[0] == '=')
+            if (e.PropertyName == "BGColor")
             {
-                List<string> referencedVars = c.InitializeExpression(c.Text.Substring(1));
-                foreach (string s in referencedVars)
-                {
-                    if (s.Length >= 2 && s[0] >= 'A' && s[0] <= 'Z')
-                    {
-                        Cell referencedCell = this.GetCell(s);
-                        if (referencedCell != null)
-                        {
-                            c.AddVariable(s, referencedCell.Evaluate());
-                            referencedCell.PropertyChanged += c.UpdateReference;
-                        }
-                    }
-                }
-
-                c.Value = c.Evaluate().ToString();
             }
             else
             {
-                c.InitializeExpression(c.Text);
-                c.Value = c.Evaluate().ToString();
+                var c = (Cell)sender;
+                if (c.Text.Length > 1 && c.Text[0] == '=')
+                {
+                    List<string> referencedVars = c.InitializeExpression(c.Text.Substring(1));
+                    foreach (string s in referencedVars)
+                    {
+                        if (s.Length >= 2 && s[0] >= 'A' && s[0] <= 'Z')
+                        {
+                            Cell referencedCell = this.GetCell(s);
+                            if (referencedCell != null)
+                            {
+                                c.AddVariable(s, referencedCell.Evaluate());
+                                referencedCell.PropertyChanged += c.UpdateReference;
+                            }
+                        }
+                    }
+
+                    c.Value = c.Evaluate().ToString();
+                }
+                else
+                {
+                    c.InitializeExpression(c.Text);
+                    c.Value = c.Evaluate().ToString();
+                }
             }
         }
 
