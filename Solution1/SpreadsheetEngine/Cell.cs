@@ -63,7 +63,7 @@ public abstract class Cell : INotifyPropertyChanged
     public int ColumnIndex { get; }
 
     /// <summary>
-    /// Gets or sets the background color of the cell. The color is represented as a 32-bit unsigned integer in ARGB format,
+    /// Gets or sets the background color of the cell. The color is represented as a 32-bit unsigned integer in ARGB format (Alpha, Red, Green, Blue).
     /// </summary>
     public uint BGColor
     {

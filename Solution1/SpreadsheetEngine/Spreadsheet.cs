@@ -75,6 +75,9 @@ public class Spreadsheet : INotifyPropertyChanged
         set { this.cells = value; }
     }
 
+    /// <summary>
+    /// Gets command manager for the spreadsheet, which manages the execution and undo/redo of commands that modify the spreadsheet's state.
+    /// </summary>
     public CommandManager CommandManager { get; } = new CommandManager();
 
     /// <summary>
@@ -111,6 +114,13 @@ public class Spreadsheet : INotifyPropertyChanged
         return this.GetCell(rowIndex, columnIndex);
     }
 
+    /// <summary>
+    /// Changes the text of the cell at the specified row and column indexes to the new text provided,
+    /// using a command pattern to allow for undo/redo functionality.
+    /// </summary>
+    /// <param name="rowIndex">Index of the row that the cell is located at.</param>
+    /// <param name="columnIndex">Index of the column that the cell is located at.</param>
+    /// <param name="newText">The new text to set for the cell.</param>
     public void ChangeCellText(int rowIndex, int columnIndex, string newText)
     {
         Cell cell = this.GetCell(rowIndex, columnIndex);
@@ -121,9 +131,15 @@ public class Spreadsheet : INotifyPropertyChanged
         }
     }
 
-    public void ChangeCellBGColor(IEnumerable<(int row, int col)> cells, uint newColor)
+    /// <summary>
+    /// Changes the background color of the specified cells to the new color provided, using a command pattern
+    /// to allow for undo/redo functionality.
+    /// </summary>
+    /// <param name="cells">A collection of tuples representing the row and column indexes of the cells to change.</param>
+    /// <param name="newColor">The new background color to set for the specified cells.</param>
+    public void ChangeCellBGColor(IEnumerable<(int Row, int Col)> cells, uint newColor)
     {
-        var commands = cells.Select(cell => new ChangeCellColorCommand(this.GetCell(cell.row, cell.col), newColor));
+        var commands = cells.Select(cell => new ChangeCellColorCommand(this.GetCell(cell.Row, cell.Col), newColor));
         var compositeCommand = new CompositeCommand(commands);
         this.CommandManager.Execute(compositeCommand);
     }

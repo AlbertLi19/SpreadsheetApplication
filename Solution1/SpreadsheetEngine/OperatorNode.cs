@@ -2,9 +2,9 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-using System.Runtime.InteropServices.Marshalling;
-
 namespace SpreadsheetEngine;
+
+using System.Runtime.InteropServices.Marshalling;
 
 /// <summary>
 /// Node in tree representing an operator, with two child nodes.

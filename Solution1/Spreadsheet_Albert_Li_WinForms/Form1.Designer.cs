@@ -54,7 +54,7 @@
             ChangeColor.TabIndex = 1;
             ChangeColor.Text = "Change Color";
             ChangeColor.UseVisualStyleBackColor = true;
-            ChangeColor.Click += button1_Click;
+            ChangeColor.Click += ChangeColor_Click;
             // 
             // Undo
             // 

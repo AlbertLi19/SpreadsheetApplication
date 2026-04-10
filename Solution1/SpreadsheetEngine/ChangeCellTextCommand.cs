@@ -8,6 +8,10 @@ namespace SpreadsheetEngine
     using System.Collections.Generic;
     using System.Text;
 
+    /// <summary>
+    /// Command to change text of cell. This class implements the ICommand interface and encapsulates the action of changing a cell's text,
+    /// providing the ability to execute and undo the change.
+    /// </summary>
     public class ChangeCellTextCommand : ICommand
     {
         /// <summary>

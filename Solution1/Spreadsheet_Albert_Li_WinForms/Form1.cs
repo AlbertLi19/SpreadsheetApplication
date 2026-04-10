@@ -37,9 +37,8 @@ namespace Spreadsheet_Albert_Li_WinForms
             this.spreadsheet.PropertyChanged += this.EventHandler;
             this.dataGridView1.CellBeginEdit += this.CellBeginEdit;
             this.dataGridView1.CellEndEdit += this.CellEndEdit;
-            //this.dataGridView1.CellLeave += this.CellLeave;
-            Undo.Enabled = false;
-            Redo.Enabled = false;
+            this.Undo.Enabled = false;
+            this.Redo.Enabled = false;
         }
 
         /// <summary>
@@ -91,15 +90,13 @@ namespace Spreadsheet_Albert_Li_WinForms
         /// <param name="e">An EventArgs object that contains the event data.</param>
         private void EventHandler(object sender, EventArgs e)
         {
-            var originalCell = dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex];
+            var originalCell = this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex];
             this.dataGridView1.CurrentCell = originalCell;
-            //this.dataGridView1.BeginEdit(true);
             this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Value = string.Empty;
             this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Value = ((Cell)sender).Value;
             this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Style.BackColor = System.Drawing.Color.FromArgb((int)((Cell)sender).BGColor);
             this.dataGridView1.UpdateCellValue(((Cell)sender).ColumnIndex, ((Cell)sender).RowIndex);
             this.dataGridView1.InvalidateCell(originalCell);
-            //this.dataGridView1.EndEdit();
         }
 
         /// <summary>
@@ -130,62 +127,62 @@ namespace Spreadsheet_Albert_Li_WinForms
             var command = new ChangeCellTextCommand(this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex), newText);
             this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Style.BackColor = System.Drawing.Color.FromArgb((int)this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).BGColor);
             this.spreadsheet.CommandManager.Execute(command);
-            //this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Text = newText;
-            UpdateUndoRedo();
-        }
-
-        private void CellLeave(object sender, DataGridViewCellEventArgs e)
-        {
-            this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Value;
-            this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Style.BackColor = System.Drawing.Color.FromArgb((int)this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).BGColor);
+            this.UpdateUndoRedo();
         }
 
         // Change Color of selected cells
-        private void button1_Click(object sender, EventArgs e)
+        private void ChangeColor_Click(object sender, EventArgs e)
         {
-            Int32 selectedCellCount = dataGridView1.GetCellCount(DataGridViewElementStates.Selected);
+            int selectedCellCount = this.dataGridView1.GetCellCount(DataGridViewElementStates.Selected);
             if (selectedCellCount > 0)
             {
-                ColorDialog Dialog = new ColorDialog();
-                Dialog.AllowFullOpen = false;
-                Dialog.ShowHelp = true;
-                if (colorDialog1.ShowDialog() == DialogResult.OK)
+                ColorDialog dialog = new ColorDialog();
+                dialog.AllowFullOpen = false;
+                dialog.ShowHelp = true;
+                if (this.colorDialog1.ShowDialog() == DialogResult.OK)
                 {
-                    var selectedCells = dataGridView1.SelectedCells;
+                    var selectedCells = this.dataGridView1.SelectedCells;
                     var commands = new List<ICommand>();
                     for (int i = 0; i < selectedCellCount; i++)
                     {
                         int row = selectedCells[i].RowIndex;
                         int column = selectedCells[i].ColumnIndex;
                         var cell = this.spreadsheet.GetCell(row, column);
-                        var changeColorCommand = new ChangeCellColorCommand(cell, (uint)colorDialog1.Color.ToArgb());
+                        var changeColorCommand = new ChangeCellColorCommand(cell, (uint)this.colorDialog1.Color.ToArgb());
                         commands.Add(changeColorCommand);
                     }
+
                     var compositeCommand = new CompositeCommand(commands);
                     this.spreadsheet.CommandManager.Execute(compositeCommand);
-                    UpdateUndoRedo();
+                    this.UpdateUndoRedo();
                 }
             }
-            //UpdateUndoRedo();
         }
 
-        // Undo 
+        // Undo button.
         private void Undo_Click(object sender, EventArgs e)
         {
             this.spreadsheet.CommandManager.Undo();
-            UpdateUndoRedo();
+            this.UpdateUndoRedo();
         }
 
+        // Helper method to update the enabled state of the Undo and Redo buttons based on the current state of the command manager.
         private void UpdateUndoRedo()
         {
-            Undo.Enabled = this.spreadsheet.CommandManager.CanUndo;
-            Redo.Enabled = this.spreadsheet.CommandManager.CanRedo;
+            this.Undo.Enabled = this.spreadsheet.CommandManager.CanUndo;
+            this.Redo.Enabled = this.spreadsheet.CommandManager.CanRedo;
         }
 
+        /// <summary>
+        /// Redo button click event handler that re-applies the most recently undone command in the spreadsheet's command manager
+        /// and updates the enabled state of the Undo and Redo buttons accordingly.
+        /// </summary>
+        /// <param name="sender">The source of the event, typically the redo button.</param>
+        /// <param name="e">An EventArgs that contains the event data.</param>
         private void Redo_Click(object sender, EventArgs e)
         {
             this.spreadsheet.CommandManager.Redo();
-            UpdateUndoRedo();
+            this.UpdateUndoRedo();
         }
     }
 }

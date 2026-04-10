@@ -15,6 +15,13 @@ namespace SpreadsheetEngine
     public interface ICommand
     {
         /// <summary>
+        /// Gets a description of the command, which provides a human-readable summary of the action that the command represents.
+        /// This description can be used for logging, debugging, or displaying information about the command in user interfaces,
+        /// such as undo/redo menus or command history lists.
+        /// </summary>
+        public string Description { get; }
+
+        /// <summary>
         /// Executes the command, performing the action encapsulated by this command object. This method is responsible for
         /// triggering the changes associated with the command, such as modifying cell properties or updating the spreadsheet state,
         /// and notifying any observers of the changes.
@@ -26,11 +33,5 @@ namespace SpreadsheetEngine
         /// implementing undo functionality in applications that support reversible actions, such as spreadsheet editors or text processors.
         /// </summary>
         public void Undo();
-
-        /// <summary>
-        /// Description of the command, which provides a human-readable summary of the action performed by this command. This property is useful for
-        /// displaying in user interfaces, logging, or debugging purposes.
-        /// </summary>
-        public string Description { get; }
     }
 }
