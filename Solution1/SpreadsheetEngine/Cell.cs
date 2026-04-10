@@ -32,6 +32,11 @@ public abstract class Cell : INotifyPropertyChanged
     private string text;
 
     /// <summary>
+    /// Color of the cell, represented as a 32-bit unsigned integer in ARGB format (Alpha, Red, Green, Blue).
+    /// </summary>
+    private uint bgColor = 0xFFFFFFFF;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="Cell"/> class.
     /// </summary>
     /// <param name="rowIndex">Index of row.</param>
@@ -57,9 +62,11 @@ public abstract class Cell : INotifyPropertyChanged
     /// </summary>
     public int ColumnIndex { get; }
 
-    private uint bgColor = 0xFFFFFFFF;
-
-    public uint BGColor { 
+    /// <summary>
+    /// Gets or sets the background color of the cell. The color is represented as a 32-bit unsigned integer in ARGB format,
+    /// </summary>
+    public uint BGColor
+    {
         get => this.bgColor;
         set
         {

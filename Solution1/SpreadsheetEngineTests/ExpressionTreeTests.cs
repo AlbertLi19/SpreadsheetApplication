@@ -155,7 +155,7 @@ public class ExpressionTreeTests
     public void EdgeCase()
     {
         ExpressionTree tree = new ExpressionTree(string.Empty);
-        Assert.That(tree.Evaluate(), Is.EqualTo(0));
+        Assert.That(tree.Evaluate(), Is.EqualTo(null));
     }
 
     /// <summary>
@@ -165,7 +165,7 @@ public class ExpressionTreeTests
     public void ExceptionalCaseMissingMiddleVal()
     {
         ExpressionTree tree = new ExpressionTree("2++3");
-        Assert.That(tree.Evaluate(), Is.EqualTo(0));
+        Assert.That(tree.Evaluate(), Is.EqualTo(null));
     }
 
     /// <summary>
@@ -175,7 +175,7 @@ public class ExpressionTreeTests
     public void ExceptionalCaseMissingEndVal()
     {
         ExpressionTree tree = new ExpressionTree("2+");
-        Assert.That(tree.Evaluate(), Is.EqualTo(0));
+        Assert.That(tree.Evaluate(), Is.EqualTo(null));
     }
 
     /// <summary>
