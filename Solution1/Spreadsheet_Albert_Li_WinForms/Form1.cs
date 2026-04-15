@@ -195,5 +195,25 @@ namespace Spreadsheet_Albert_Li_WinForms
                 stream.Close();
             }
         }
+
+        private void Load_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog();
+            openFileDialog.Filter = "XML files (*.xml)|*.xml|All files (*.*)|*.*";
+            if (openFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    var stream = File.OpenRead(openFileDialog.FileName);
+                    this.spreadsheet.Load(stream);
+                    stream.Close();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error loading file: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+
+        }
     }
 }

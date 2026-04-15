@@ -34,6 +34,7 @@
             Undo = new Button();
             Redo = new Button();
             Save = new Button();
+            Load = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -87,11 +88,22 @@
             Save.UseVisualStyleBackColor = true;
             Save.Click += Save_Click;
             // 
+            // Load
+            // 
+            Load.Location = new Point(598, 2);
+            Load.Name = "Load";
+            Load.Size = new Size(115, 40);
+            Load.TabIndex = 5;
+            Load.Text = "Load";
+            Load.UseVisualStyleBackColor = true;
+            Load.Click += Load_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1385, 809);
+            Controls.Add(Load);
             Controls.Add(Save);
             Controls.Add(Redo);
             Controls.Add(Undo);
@@ -99,7 +111,7 @@
             Controls.Add(dataGridView1);
             Name = "Form1";
             Text = "Form1";
-            Load += Form1_Load;
+            //Load.Click += this.Form1_Load;
             ((System.ComponentModel.ISupportInitialize)dataGridView1).EndInit();
             ResumeLayout(false);
         }
@@ -112,5 +124,6 @@
         private Button Undo;
         private Button Redo;
         private Button Save;
+        private Button Load;
     }
 }

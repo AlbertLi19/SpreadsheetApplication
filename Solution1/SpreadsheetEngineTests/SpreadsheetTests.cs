@@ -100,7 +100,7 @@ public class SpreadsheetTests
         Spreadsheet spreadsheet = new Spreadsheet(10, 10);
         spreadsheet.GetCell(0, 0).Text = "Hello";
         spreadsheet.GetCell(1, 1).Text = "World";
-        spreadsheet.Save("test.spreadsheet");
+        //spreadsheet.Save();
         using (var ms = new MemoryStream())
         {
             ms.Position = 0;
