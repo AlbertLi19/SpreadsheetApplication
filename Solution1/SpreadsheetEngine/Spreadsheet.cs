@@ -151,9 +151,8 @@ public class Spreadsheet : INotifyPropertyChanged
         foreach (var cell in cells)
         {
             bool isDefaultText = cell.Text == string.Empty || cell.Text == null;
-            bool isDefaultValue = cell.Value == string.Empty || cell.Value == null;
             bool isDefaultColor = cell.BGColor == 0xFFFFFF;
-            if (isDefaultText && isDefaultValue && isDefaultColor)
+            if (isDefaultText && isDefaultColor)
             {
                 continue;
             }
@@ -165,11 +164,6 @@ public class Spreadsheet : INotifyPropertyChanged
                 cellElement.Add(new XElement("Text", cell.Text));
             }
 
-            if (!isDefaultValue)
-            {
-                cellElement.Add(new XElement("Value", cell.Value));
-            }
-
             if (!isDefaultColor)
             {
                 cellElement.Add(new XElement("BGColor", cell.BGColor.ToString()));
@@ -177,6 +171,52 @@ public class Spreadsheet : INotifyPropertyChanged
 
             xml.Root.Add(cellElement);
         }
+    }
+
+    public void Clear()
+    {
+        for (int i = 0; i < this.RowCount; i++)
+        {
+            for (int j = 0; j < this.ColumnCount; j++)
+            {
+                var cell = this.GetCell(i, j);
+                if (cell != null)
+                {
+                    cell.Text = string.Empty;
+                    cell.BGColor = 0xFFFFFFFF;
+                }
+            }
+        }
+    }
+
+    public void Load(Stream stream)
+    {
+        this.Clear();
+        var xml = XDocument.Load(stream);
+        foreach (var cellElement in xml.Root.Elements("Cell"))
+        {
+            string cellName = cellElement.Attribute("Name").Value;
+            if (cellName == null)
+            {
+                continue;
+            }
+            Cell cell = this.GetCell(cellName);
+            if (cell != null)
+            {
+                var textElement = cellElement.Element("Text");
+                if (textElement != null)
+                {
+                    cell.Text = textElement.Value;
+                }
+
+                var colorElement = cellElement.Element("BGColor");
+                if (colorElement != null)
+                {
+                    cell.BGColor = uint.Parse(colorElement.Value);
+                }
+            }
+        }
+        CommandManager.Clear();
     }
 
     /// <summary>

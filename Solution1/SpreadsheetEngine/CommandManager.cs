@@ -97,5 +97,11 @@ namespace SpreadsheetEngine
                 Console.WriteLine($"Error during redo: {ex.Message}");
             }
         }
+
+        public void Clear()
+        {
+            this.undoStack.Clear();
+            this.redoStack.Clear();
+        }
     }
 }
