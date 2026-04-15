@@ -184,5 +184,16 @@ namespace Spreadsheet_Albert_Li_WinForms
             this.spreadsheet.CommandManager.Redo();
             this.UpdateUndoRedo();
         }
+
+        private void Save_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog saveFileDialog = new SaveFileDialog();
+            if (saveFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                var stream = File.OpenWrite(saveFileDialog.FileName);
+                this.spreadsheet.Save(stream);
+                stream.Close();
+            }
+        }
     }
 }

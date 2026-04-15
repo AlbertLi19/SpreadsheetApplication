@@ -151,7 +151,7 @@ public class Spreadsheet : INotifyPropertyChanged
         foreach (var cell in cells)
         {
             bool isDefaultText = cell.Text == string.Empty || cell.Text == null;
-            bool isDefaultColor = cell.BGColor == 0xFFFFFF;
+            bool isDefaultColor = cell.BGColor == 0xFFFFFFFF;
             if (isDefaultText && isDefaultColor)
             {
                 continue;
@@ -171,6 +171,7 @@ public class Spreadsheet : INotifyPropertyChanged
 
             xml.Root.Add(cellElement);
         }
+        xml.Save(stream);
     }
 
     public void Clear()
@@ -200,6 +201,7 @@ public class Spreadsheet : INotifyPropertyChanged
             {
                 continue;
             }
+
             Cell cell = this.GetCell(cellName);
             if (cell != null)
             {
@@ -216,7 +218,8 @@ public class Spreadsheet : INotifyPropertyChanged
                 }
             }
         }
-        CommandManager.Clear();
+
+        this.CommandManager.Clear();
     }
 
     /// <summary>
