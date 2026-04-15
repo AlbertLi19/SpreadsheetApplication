@@ -7,6 +7,7 @@ namespace SpreadsheetEngine;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
+using System.Xml.Linq;
 
 /// <summary>
 /// Spreadsheet that holds 2d array of cells.
@@ -142,6 +143,40 @@ public class Spreadsheet : INotifyPropertyChanged
         var commands = cells.Select(cell => new ChangeCellColorCommand(this.GetCell(cell.Row, cell.Col), newColor));
         var compositeCommand = new CompositeCommand(commands);
         this.CommandManager.Execute(compositeCommand);
+    }
+
+    public void Save(Stream stream)
+    {
+        var xml = new XDocument(new XElement("Spreadsheet"));
+        foreach (var cell in cells)
+        {
+            bool isDefaultText = cell.Text == string.Empty || cell.Text == null;
+            bool isDefaultValue = cell.Value == string.Empty || cell.Value == null;
+            bool isDefaultColor = cell.BGColor == 0xFFFFFF;
+            if (isDefaultText && isDefaultValue && isDefaultColor)
+            {
+                continue;
+            }
+            var cellElement = new XElement(
+                "Cell",
+                new XAttribute("Name", cell.Name));
+            if (!isDefaultText)
+            {
+                cellElement.Add(new XElement("Text", cell.Text));
+            }
+
+            if (!isDefaultValue)
+            {
+                cellElement.Add(new XElement("Value", cell.Value));
+            }
+
+            if (!isDefaultColor)
+            {
+                cellElement.Add(new XElement("BGColor", cell.BGColor.ToString()));
+            }
+
+            xml.Root.Add(cellElement);
+        }
     }
 
     /// <summary>
