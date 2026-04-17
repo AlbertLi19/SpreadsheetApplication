@@ -207,6 +207,7 @@ namespace Spreadsheet_Albert_Li_WinForms
                     var stream = File.OpenRead(openFileDialog.FileName);
                     this.spreadsheet.Load(stream);
                     stream.Close();
+                    Refresh();
                 }
                 catch (Exception ex)
                 {
@@ -214,6 +215,19 @@ namespace Spreadsheet_Albert_Li_WinForms
                 }
             }
 
+        }
+
+        private void Refresh()
+        {
+            for (int i = 0; i < dataGridView1.Rows.Count; i++)
+            {
+                for (int j = 0; j < dataGridView1.Columns.Count; j++)
+                {
+
+                    this.dataGridView1.Rows[i].Cells[j].Value = this.spreadsheet.GetCell(i, j).Value;
+                    this.dataGridView1.Rows[i].Cells[j].Style.BackColor = System.Drawing.Color.FromArgb((int)this.spreadsheet.GetCell(i, j).BGColor);
+                }
+            }
         }
     }
 }

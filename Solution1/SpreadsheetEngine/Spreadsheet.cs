@@ -5,6 +5,7 @@
 namespace SpreadsheetEngine;
 
 using System.ComponentModel;
+using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Xml.Linq;
@@ -28,6 +29,8 @@ public class Spreadsheet : INotifyPropertyChanged
     /// 2d array of cells.
     /// </summary>
     private Cell[,] cells;
+
+    private bool isLoading = false;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
@@ -166,7 +169,7 @@ public class Spreadsheet : INotifyPropertyChanged
 
             if (!isDefaultColor)
             {
-                cellElement.Add(new XElement("BGColor", cell.BGColor.ToString()));
+                cellElement.Add(new XElement("BGColor", cell.BGColor.ToString("X")));
             }
 
             xml.Root.Add(cellElement);
@@ -192,29 +195,28 @@ public class Spreadsheet : INotifyPropertyChanged
 
     public void Load(Stream stream)
     {
+        this.isLoading = true;
         this.Clear();
+
+        this.isLoading = false;
         var xml = XDocument.Load(stream);
-        foreach (var cellElement in xml.Root.Elements("Cell"))
+        foreach (var cellElement in xml.Root.Elements())
         {
-            string cellName = cellElement.Attribute("Name").Value;
-            if (cellName == null)
+            if (cellElement.Name.LocalName.ToLower() != "cell")
             {
                 continue;
             }
-
-            Cell cell = this.GetCell(cellName);
-            if (cell != null)
+            var cellNameAttribute = cellElement.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals("name", StringComparison.OrdinalIgnoreCase));
+            foreach (var child in cellElement.Elements())
             {
-                var textElement = cellElement.Element("Text");
-                if (textElement != null)
+                string tag = child.Name.LocalName;
+                if (tag.ToLower() == "text")
                 {
-                    cell.Text = textElement.Value;
+                    this.GetCell(cellNameAttribute.Value).Text = child.Value;
                 }
-
-                var colorElement = cellElement.Element("BGColor");
-                if (colorElement != null)
+                else if (tag.ToLower() == "bgcolor")
                 {
-                    cell.BGColor = uint.Parse(colorElement.Value);
+                    this.GetCell(cellNameAttribute.Value).BGColor = Convert.ToUInt32(child.Value, 16);
                 }
             }
         }
@@ -232,6 +234,10 @@ public class Spreadsheet : INotifyPropertyChanged
     /// <param name="e">An object that contains the event data, specifying which property has changed.</param>
     private void CellChangeHandler(object? sender, PropertyChangedEventArgs e)
     {
+        if (this.isLoading)
+        {
+            return;
+        }
         if (sender is Cell)
         {
             if (e.PropertyName == "BGColor")

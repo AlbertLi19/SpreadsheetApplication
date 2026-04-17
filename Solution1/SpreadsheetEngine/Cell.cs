@@ -202,7 +202,10 @@ public abstract class Cell : INotifyPropertyChanged
     /// <param name="e">The event data associated with the property change.</param>
     public void UpdateReference(object sender, EventArgs e)
     {
-        this.expressionTree.SetVariable(((Cell)sender).Name, ((Cell)sender).Evaluate());
+        if (this.expressionTree != null)
+        {
+            this.expressionTree.SetVariable(((Cell)sender).Name, ((Cell)sender).Evaluate());
+        }
         this.Value = this.Evaluate().ToString();
         this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
     }
