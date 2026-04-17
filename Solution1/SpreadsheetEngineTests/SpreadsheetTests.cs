@@ -95,20 +95,11 @@ public class SpreadsheetTests
         });
     }
 
+    [Test]
     public void NormalSpreadsheetLoadSave()
     {
         Spreadsheet spreadsheet = new Spreadsheet(10, 10);
-        spreadsheet.GetCell(0, 0).Text = "Hello";
-        spreadsheet.GetCell(1, 1).Text = "World";
-        //spreadsheet.Save();
-        using (var ms = new MemoryStream())
-        {
-            ms.Position = 0;
-            var loadedSpreadsheet = new Spreadsheet(10, 10);
-            loadedSpreadsheet.Load(ms);
-
-            Assert.That(loadedSpreadsheet.GetCell(0, 0).Text == "Hello");
-            Assert.That(loadedSpreadsheet.GetCell(1, 1).Text == "World");
-        }
+        spreadsheet.Load(new MemoryStream(File.ReadAllBytes("C://Users/Alber/Documents/add.xml")));
+        Assert.That(spreadsheet.GetCell(0, 0).Value == "18");
     }
 }
