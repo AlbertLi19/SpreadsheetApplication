@@ -216,7 +216,12 @@ public class Spreadsheet : INotifyPropertyChanged
                 }
                 else if (tag.ToLower() == "bgcolor")
                 {
-                    this.GetCell(cellNameAttribute.Value).BGColor = Convert.ToUInt32(child.Value, 16);
+                    var color = child.Value;
+                    if (color.Length == 6) // RGB format, add alpha value for full opacity
+                    {
+                        color = "FF" + color;
+                    }
+                    this.GetCell(cellNameAttribute.Value).BGColor = Convert.ToUInt32(color, 16);
                 }
             }
         }
