@@ -95,8 +95,11 @@ public class SpreadsheetTests
         });
     }
 
+    /// <summary>
+    /// Testing normal case of loading a spreadsheet, ensuring that the loaded spreadsheet has the same values as the saved one.
+    /// </summary>
     [Test]
-    public void NormalSpreadsheetLoadSave()
+    public void NormalSpreadsheetLoad()
     {
         Spreadsheet spreadsheet = new Spreadsheet(10, 10);
         spreadsheet.Load(new MemoryStream(File.ReadAllBytes("C://Users/Alber/Documents/add.xml")));

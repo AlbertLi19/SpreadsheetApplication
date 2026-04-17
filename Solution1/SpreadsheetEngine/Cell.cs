@@ -36,7 +36,11 @@ public abstract class Cell : INotifyPropertyChanged
     /// </summary>
     private uint bgColor = 0xFFFFFFFF;
 
-    internal bool isLoading = false;
+    /// <summary>
+    /// Boolean flag indicating whether the cell is currently in the process of loading data. This flag can be used to prevent
+    /// unnecessary updates or events from being triggered during the loading process.
+    /// </summary>
+    private bool isLoading = false;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Cell"/> class.
@@ -112,6 +116,7 @@ public abstract class Cell : INotifyPropertyChanged
                 this.expressionTree = null;
                 this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
             }
+
             if (this.text == value)
             {
             }
@@ -170,7 +175,13 @@ public abstract class Cell : INotifyPropertyChanged
         }
     }
 
-    public void ClearSubscribers() {
+    /// <summary>
+    /// Clears all subscribers from the PropertyChanged event, effectively resetting the event to an empty state.
+    /// This can be useful in scenarios where you want to remove all event handlers or subscribers that are currently attached
+    /// to the PropertyChanged event, such as when resetting the state of the cell or preparing it for reuse without any existing listeners.
+    /// </summary>
+    public void ClearSubscribers()
+    {
         this.PropertyChanged = (sender, e) => { };
     }
 
@@ -219,6 +230,7 @@ public abstract class Cell : INotifyPropertyChanged
         {
             this.expressionTree.SetVariable(((Cell)sender).Name, ((Cell)sender).Evaluate());
         }
+
         this.Value = this.Evaluate().ToString();
         this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
     }

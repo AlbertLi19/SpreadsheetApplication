@@ -148,10 +148,14 @@ public class Spreadsheet : INotifyPropertyChanged
         this.CommandManager.Execute(compositeCommand);
     }
 
+    /// <summary>
+    /// Saves the current state of the spreadsheet to the provided stream in XML format, including only cells that have non-default text or background color values.
+    /// </summary>
+    /// <param name="stream">The stream to which the XML data will be written.</param>
     public void Save(Stream stream)
     {
         var xml = new XDocument(new XElement("Spreadsheet"));
-        foreach (var cell in cells)
+        foreach (var cell in this.cells)
         {
             bool isDefaultText = cell.Text == string.Empty || cell.Text == null;
             bool isDefaultColor = cell.BGColor == 0xFFFFFFFF;
@@ -159,6 +163,7 @@ public class Spreadsheet : INotifyPropertyChanged
             {
                 continue;
             }
+
             var cellElement = new XElement(
                 "Cell",
                 new XAttribute("Name", cell.Name));
@@ -174,9 +179,13 @@ public class Spreadsheet : INotifyPropertyChanged
 
             xml.Root.Add(cellElement);
         }
+
         xml.Save(stream);
     }
 
+    /// <summary>
+    /// Clears the spreadsheet by resetting the text and background color of all cells to their default values (empty text and white background).
+    /// </summary>
     public void Clear()
     {
         for (int i = 0; i < this.RowCount; i++)
@@ -193,36 +202,10 @@ public class Spreadsheet : INotifyPropertyChanged
         }
     }
 
-    private void RemoveReferences()
-    {
-        for (int i = 0; i < this.RowCount; i++)
-        {
-            for (int j = 0; j < this.ColumnCount; j++)
-            {
-                var cell = this.GetCell(i, j);
-                if (cell != null)
-                {
-                    cell.ClearSubscribers();
-                }
-            }
-        }
-    }
-
-    private void SubscribeToCells()
-    {
-        for (int i = 0; i < this.RowCount; i++)
-        {
-            for (int j = 0; j < this.ColumnCount; j++)
-            {
-                var cell = this.GetCell(i, j);
-                if (cell != null)
-                {
-                    cell.PropertyChanged += this.CellChangeHandler;
-                }
-            }
-        }
-    }
-
+    /// <summary>
+    /// Loads the spreadsheet data from the provided stream, which is expected to contain XML data representing the state of the spreadsheet.
+    /// </summary>
+    /// <param name="stream">The stream containing the XML data to load.</param>
     public void Load(Stream stream)
     {
         this.isLoading = true;
@@ -237,6 +220,7 @@ public class Spreadsheet : INotifyPropertyChanged
             {
                 continue;
             }
+
             var cellNameAttribute = cellElement.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals("name", StringComparison.OrdinalIgnoreCase));
             foreach (var child in cellElement.Elements())
             {
@@ -262,6 +246,45 @@ public class Spreadsheet : INotifyPropertyChanged
     }
 
     /// <summary>
+    /// Removes all property change event subscriptions from the cells in the spreadsheet, effectively disconnecting any listeners that
+    /// were previously subscribed to cell property changes. This is typically used before clearing or reloading the spreadsheet to
+    /// prevent unintended side effects from event handlers being triggered during the update process.
+    /// </summary>
+    private void RemoveReferences()
+    {
+        for (int i = 0; i < this.RowCount; i++)
+        {
+            for (int j = 0; j < this.ColumnCount; j++)
+            {
+                var cell = this.GetCell(i, j);
+                if (cell != null)
+                {
+                    cell.ClearSubscribers();
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Resubscribes the CellChangeHandler to the PropertyChanged event of each cell in the spreadsheet.
+    /// This is necessary after clearing or reloading the spreadsheet.
+    /// </summary>
+    private void SubscribeToCells()
+    {
+        for (int i = 0; i < this.RowCount; i++)
+        {
+            for (int j = 0; j < this.ColumnCount; j++)
+            {
+                var cell = this.GetCell(i, j);
+                if (cell != null)
+                {
+                    cell.PropertyChanged += this.CellChangeHandler;
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// Handles changes to a cell's properties and updates cell expressions and dependencies as needed.
     /// </summary>
     /// <remarks>This handler updates cell values and manages dependencies when a cell's text is modified,
@@ -275,6 +298,7 @@ public class Spreadsheet : INotifyPropertyChanged
         {
             return;
         }
+
         if (sender is Cell)
         {
             if (e.PropertyName == "BGColor")
@@ -305,7 +329,6 @@ public class Spreadsheet : INotifyPropertyChanged
                     }
                     catch (Exception ex)
                     {
-
                     }
                 }
                 else
