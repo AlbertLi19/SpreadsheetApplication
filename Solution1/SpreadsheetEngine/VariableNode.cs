@@ -40,7 +40,7 @@ internal class VariableNode : Node
         {
             if (!this.Dict.ContainsKey(this.VariableName))
             {
-                throw new Exception("Variable not found in dict.");
+                return 0;
             }
 
             return this.Dict[this.VariableName];

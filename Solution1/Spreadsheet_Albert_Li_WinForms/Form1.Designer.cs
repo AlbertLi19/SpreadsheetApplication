@@ -33,6 +33,8 @@
             colorDialog1 = new ColorDialog();
             Undo = new Button();
             Redo = new Button();
+            Save = new Button();
+            Load = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -68,26 +70,48 @@
             // 
             // Redo
             // 
-            Redo.Location = new Point(366, 10);
+            Redo.Location = new Point(340, 2);
             Redo.Name = "Redo";
-            Redo.Size = new Size(105, 35);
+            Redo.Size = new Size(119, 40);
             Redo.TabIndex = 3;
             Redo.Text = "Redo";
             Redo.UseVisualStyleBackColor = true;
             Redo.Click += Redo_Click;
+            // 
+            // Save
+            // 
+            Save.Location = new Point(465, 2);
+            Save.Name = "Save";
+            Save.Size = new Size(127, 40);
+            Save.TabIndex = 4;
+            Save.Text = "Save";
+            Save.UseVisualStyleBackColor = true;
+            Save.Click += Save_Click;
+            // 
+            // Load
+            // 
+            Load.Location = new Point(598, 2);
+            Load.Name = "Load";
+            Load.Size = new Size(115, 40);
+            Load.TabIndex = 5;
+            Load.Text = "Load";
+            Load.UseVisualStyleBackColor = true;
+            Load.Click += Load_Click;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1385, 809);
+            Controls.Add(Load);
+            Controls.Add(Save);
             Controls.Add(Redo);
             Controls.Add(Undo);
             Controls.Add(ChangeColor);
             Controls.Add(dataGridView1);
             Name = "Form1";
             Text = "Form1";
-            Load += Form1_Load;
+            //Load.Click += this.Form1_Load;
             ((System.ComponentModel.ISupportInitialize)dataGridView1).EndInit();
             ResumeLayout(false);
         }
@@ -99,5 +123,7 @@
         private ColorDialog colorDialog1;
         private Button Undo;
         private Button Redo;
+        private Button Save;
+        private Button Load;
     }
 }

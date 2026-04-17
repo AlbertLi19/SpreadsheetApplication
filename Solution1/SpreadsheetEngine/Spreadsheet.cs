@@ -5,8 +5,10 @@
 namespace SpreadsheetEngine;
 
 using System.ComponentModel;
+using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
+using System.Xml.Linq;
 
 /// <summary>
 /// Spreadsheet that holds 2d array of cells.
@@ -27,6 +29,8 @@ public class Spreadsheet : INotifyPropertyChanged
     /// 2d array of cells.
     /// </summary>
     private Cell[,] cells;
+
+    private bool isLoading = false;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
@@ -145,6 +149,142 @@ public class Spreadsheet : INotifyPropertyChanged
     }
 
     /// <summary>
+    /// Saves the current state of the spreadsheet to the provided stream in XML format, including only cells that have non-default text or background color values.
+    /// </summary>
+    /// <param name="stream">The stream to which the XML data will be written.</param>
+    public void Save(Stream stream)
+    {
+        var xml = new XDocument(new XElement("Spreadsheet"));
+        foreach (var cell in this.cells)
+        {
+            bool isDefaultText = cell.Text == string.Empty || cell.Text == null;
+            bool isDefaultColor = cell.BGColor == 0xFFFFFFFF;
+            if (isDefaultText && isDefaultColor)
+            {
+                continue;
+            }
+
+            var cellElement = new XElement(
+                "Cell",
+                new XAttribute("Name", cell.Name));
+            if (!isDefaultText)
+            {
+                cellElement.Add(new XElement("Text", cell.Text));
+            }
+
+            if (!isDefaultColor)
+            {
+                cellElement.Add(new XElement("BGColor", cell.BGColor.ToString("X")));
+            }
+
+            xml.Root.Add(cellElement);
+        }
+
+        xml.Save(stream);
+    }
+
+    /// <summary>
+    /// Clears the spreadsheet by resetting the text and background color of all cells to their default values (empty text and white background).
+    /// </summary>
+    public void Clear()
+    {
+        for (int i = 0; i < this.RowCount; i++)
+        {
+            for (int j = 0; j < this.ColumnCount; j++)
+            {
+                var cell = this.GetCell(i, j);
+                if (cell != null)
+                {
+                    cell.Text = string.Empty;
+                    cell.BGColor = 0xFFFFFFFF;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Loads the spreadsheet data from the provided stream, which is expected to contain XML data representing the state of the spreadsheet.
+    /// </summary>
+    /// <param name="stream">The stream containing the XML data to load.</param>
+    public void Load(Stream stream)
+    {
+        this.isLoading = true;
+        this.RemoveReferences();
+        this.Clear();
+        this.SubscribeToCells();
+        this.isLoading = false;
+        var xml = XDocument.Load(stream);
+        foreach (var cellElement in xml.Root.Elements())
+        {
+            if (cellElement.Name.LocalName.ToLower() != "cell")
+            {
+                continue;
+            }
+
+            var cellNameAttribute = cellElement.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals("name", StringComparison.OrdinalIgnoreCase));
+            foreach (var child in cellElement.Elements())
+            {
+                string tag = child.Name.LocalName;
+                if (tag.ToLower() == "text")
+                {
+                    this.GetCell(cellNameAttribute.Value).Text = child.Value;
+                }
+                else if (tag.ToLower() == "bgcolor")
+                {
+                    var color = child.Value;
+                    if (color.Length == 6)
+                    {
+                        color = "FF" + color;
+                    }
+
+                    this.GetCell(cellNameAttribute.Value).BGColor = Convert.ToUInt32(color, 16);
+                }
+            }
+        }
+
+        this.CommandManager.Clear();
+    }
+
+    /// <summary>
+    /// Removes all property change event subscriptions from the cells in the spreadsheet, effectively disconnecting any listeners that
+    /// were previously subscribed to cell property changes. This is typically used before clearing or reloading the spreadsheet to
+    /// prevent unintended side effects from event handlers being triggered during the update process.
+    /// </summary>
+    private void RemoveReferences()
+    {
+        for (int i = 0; i < this.RowCount; i++)
+        {
+            for (int j = 0; j < this.ColumnCount; j++)
+            {
+                var cell = this.GetCell(i, j);
+                if (cell != null)
+                {
+                    cell.ClearSubscribers();
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Resubscribes the CellChangeHandler to the PropertyChanged event of each cell in the spreadsheet.
+    /// This is necessary after clearing or reloading the spreadsheet.
+    /// </summary>
+    private void SubscribeToCells()
+    {
+        for (int i = 0; i < this.RowCount; i++)
+        {
+            for (int j = 0; j < this.ColumnCount; j++)
+            {
+                var cell = this.GetCell(i, j);
+                if (cell != null)
+                {
+                    cell.PropertyChanged += this.CellChangeHandler;
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// Handles changes to a cell's properties and updates cell expressions and dependencies as needed.
     /// </summary>
     /// <remarks>This handler updates cell values and manages dependencies when a cell's text is modified,
@@ -154,6 +294,11 @@ public class Spreadsheet : INotifyPropertyChanged
     /// <param name="e">An object that contains the event data, specifying which property has changed.</param>
     private void CellChangeHandler(object? sender, PropertyChangedEventArgs e)
     {
+        if (this.isLoading)
+        {
+            return;
+        }
+
         if (sender is Cell)
         {
             if (e.PropertyName == "BGColor")
@@ -178,7 +323,13 @@ public class Spreadsheet : INotifyPropertyChanged
                         }
                     }
 
-                    c.Value = c.Evaluate().ToString();
+                    try
+                    {
+                        c.Value = c.Evaluate().ToString();
+                    }
+                    catch (Exception ex)
+                    {
+                    }
                 }
                 else
                 {

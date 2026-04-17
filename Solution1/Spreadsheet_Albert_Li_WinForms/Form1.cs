@@ -22,6 +22,8 @@ namespace Spreadsheet_Albert_Li_WinForms
         /// </summary>
         private Spreadsheet spreadsheet;
 
+        private bool isLoading = false;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="Form1"/> class and sets up the spreadsheet and data grid event handlers.
         /// </summary>
@@ -90,6 +92,11 @@ namespace Spreadsheet_Albert_Li_WinForms
         /// <param name="e">An EventArgs object that contains the event data.</param>
         private void EventHandler(object sender, EventArgs e)
         {
+            if (this.isLoading)
+            {
+                return;
+            }
+
             var originalCell = this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex];
             this.dataGridView1.CurrentCell = originalCell;
             this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Value = string.Empty;
@@ -183,6 +190,72 @@ namespace Spreadsheet_Albert_Li_WinForms
         {
             this.spreadsheet.CommandManager.Redo();
             this.UpdateUndoRedo();
+        }
+
+        /// <summary>
+        /// Saves the current state of the spreadsheet to a file selected by the user through a SaveFileDialog,
+        /// allowing the user to specify the location and name of the file. The spreadsheet data is written to
+        /// the file in a format defined by the Save method of the Spreadsheet class. If the user cancels the save operation, no action is taken.
+        /// This method should be attached to a button or menu item for saving functionality in the user interface.
+        /// </summary>
+        /// <param name="sender">The source of the event, typically the save button.</param>
+        /// <param name="e">An EventArgs that contains the event data.</param>
+        private void Save_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog saveFileDialog = new SaveFileDialog();
+            if (saveFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                var stream = File.OpenWrite(saveFileDialog.FileName);
+                this.spreadsheet.Save(stream);
+                stream.Close();
+            }
+        }
+
+        /// <summary>
+        /// Loads a spreadsheet from a file selected by the user through an OpenFileDialog, allowing the user to choose a file
+        /// containing spreadsheet data. The method reads the data from the selected file and populates the spreadsheet model accordingly.
+        /// After loading, it refreshes the data grid view to reflect the newly loaded data. If an error occurs during loading (e.g., file format issues),
+        /// an error message is displayed to the user.
+        /// This method should be attached to a button or menu item for loading functionality in the user interface.
+        /// </summary>
+        /// <param name="sender">The source of the event, typically the load button.</param>
+        /// <param name="e">An EventArgs that contains the event data.</param>
+        private void Load_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog();
+            openFileDialog.Filter = "XML files (*.xml)|*.xml|All files (*.*)|*.*";
+            if (openFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    var stream = File.OpenRead(openFileDialog.FileName);
+                    this.isLoading = true;
+                    this.spreadsheet.Load(stream);
+                    this.isLoading = false;
+                    stream.Close();
+                    this.RefreshGrid();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error loading file: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Refreshes the data grid view to reflect the current state of the spreadsheet model.
+        /// This method iterates through all cells in the data grid view and updates their values and background colors.
+        /// </summary>
+        private void RefreshGrid()
+        {
+            for (int i = 0; i < this.dataGridView1.Rows.Count; i++)
+            {
+                for (int j = 0; j < this.dataGridView1.Columns.Count; j++)
+                {
+                    this.dataGridView1.Rows[i].Cells[j].Value = this.spreadsheet.GetCell(i, j).Value;
+                    this.dataGridView1.Rows[i].Cells[j].Style.BackColor = System.Drawing.Color.FromArgb((int)this.spreadsheet.GetCell(i, j).BGColor);
+                }
+            }
         }
     }
 }

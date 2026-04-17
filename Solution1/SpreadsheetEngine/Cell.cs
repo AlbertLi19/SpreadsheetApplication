@@ -37,6 +37,12 @@ public abstract class Cell : INotifyPropertyChanged
     private uint bgColor = 0xFFFFFFFF;
 
     /// <summary>
+    /// Boolean flag indicating whether the cell is currently in the process of loading data. This flag can be used to prevent
+    /// unnecessary updates or events from being triggered during the loading process.
+    /// </summary>
+    private bool isLoading = false;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="Cell"/> class.
     /// </summary>
     /// <param name="rowIndex">Index of row.</param>
@@ -103,6 +109,14 @@ public abstract class Cell : INotifyPropertyChanged
 
         set
         {
+            if (value == string.Empty)
+            {
+                this.text = string.Empty;
+                this.value = string.Empty;
+                this.expressionTree = null;
+                this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
+            }
+
             if (this.text == value)
             {
             }
@@ -150,7 +164,7 @@ public abstract class Cell : INotifyPropertyChanged
         {
             if (this.expressionTree == null)
             {
-                throw new Exception("Cell does not contain an expression.");
+                return null;
             }
 
             return this.expressionTree.Evaluate();
@@ -159,6 +173,16 @@ public abstract class Cell : INotifyPropertyChanged
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// Clears all subscribers from the PropertyChanged event, effectively resetting the event to an empty state.
+    /// This can be useful in scenarios where you want to remove all event handlers or subscribers that are currently attached
+    /// to the PropertyChanged event, such as when resetting the state of the cell or preparing it for reuse without any existing listeners.
+    /// </summary>
+    public void ClearSubscribers()
+    {
+        this.PropertyChanged = (sender, e) => { };
     }
 
     /// <summary>
@@ -202,7 +226,11 @@ public abstract class Cell : INotifyPropertyChanged
     /// <param name="e">The event data associated with the property change.</param>
     public void UpdateReference(object sender, EventArgs e)
     {
-        this.expressionTree.SetVariable(((Cell)sender).Name, ((Cell)sender).Evaluate());
+        if (this.expressionTree != null)
+        {
+            this.expressionTree.SetVariable(((Cell)sender).Name, ((Cell)sender).Evaluate());
+        }
+
         this.Value = this.Evaluate().ToString();
         this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
     }

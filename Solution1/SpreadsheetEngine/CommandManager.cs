@@ -97,5 +97,16 @@ namespace SpreadsheetEngine
                 Console.WriteLine($"Error during redo: {ex.Message}");
             }
         }
+
+        /// <summary>
+        /// Clears both the undo and redo stacks, effectively resetting the command history and preventing any further
+        /// undo or redo operations until new commands are executed. This can be useful in scenarios
+        /// where you want to start fresh with a new set of commands or when resetting the state of the application.
+        /// </summary>
+        public void Clear()
+        {
+            this.undoStack.Clear();
+            this.redoStack.Clear();
+        }
     }
 }
