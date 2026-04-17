@@ -22,6 +22,8 @@ namespace Spreadsheet_Albert_Li_WinForms
         /// </summary>
         private Spreadsheet spreadsheet;
 
+        private bool isLoading = false;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="Form1"/> class and sets up the spreadsheet and data grid event handlers.
         /// </summary>
@@ -90,6 +92,10 @@ namespace Spreadsheet_Albert_Li_WinForms
         /// <param name="e">An EventArgs object that contains the event data.</param>
         private void EventHandler(object sender, EventArgs e)
         {
+            if (isLoading)
+            {
+                return;
+            }
             var originalCell = this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex];
             this.dataGridView1.CurrentCell = originalCell;
             this.dataGridView1.Rows[((Cell)sender).RowIndex].Cells[((Cell)sender).ColumnIndex].Value = string.Empty;
@@ -205,7 +211,9 @@ namespace Spreadsheet_Albert_Li_WinForms
                 try
                 {
                     var stream = File.OpenRead(openFileDialog.FileName);
+                    isLoading = true;
                     this.spreadsheet.Load(stream);
+                    isLoading = false;
                     stream.Close();
                     Refresh();
                 }

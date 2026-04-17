@@ -36,6 +36,8 @@ public abstract class Cell : INotifyPropertyChanged
     /// </summary>
     private uint bgColor = 0xFFFFFFFF;
 
+    internal bool isLoading = false;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="Cell"/> class.
     /// </summary>
@@ -103,6 +105,13 @@ public abstract class Cell : INotifyPropertyChanged
 
         set
         {
+            if (value == string.Empty)
+            {
+                this.text = string.Empty;
+                this.value = string.Empty;
+                this.expressionTree = null;
+                this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
+            }
             if (this.text == value)
             {
             }
@@ -150,7 +159,7 @@ public abstract class Cell : INotifyPropertyChanged
         {
             if (this.expressionTree == null)
             {
-                throw new Exception("Cell does not contain an expression.");
+                return null;
             }
 
             return this.expressionTree.Evaluate();
@@ -159,6 +168,10 @@ public abstract class Cell : INotifyPropertyChanged
         {
             return null;
         }
+    }
+
+    public void ClearSubscribers() {
+        this.PropertyChanged = (sender, e) => { };
     }
 
     /// <summary>

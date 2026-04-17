@@ -193,11 +193,42 @@ public class Spreadsheet : INotifyPropertyChanged
         }
     }
 
+    private void RemoveReferences()
+    {
+        for (int i = 0; i < this.RowCount; i++)
+        {
+            for (int j = 0; j < this.ColumnCount; j++)
+            {
+                var cell = this.GetCell(i, j);
+                if (cell != null)
+                {
+                    cell.ClearSubscribers();
+                }
+            }
+        }
+    }
+
+    private void SubscribeToCells()
+    {
+        for (int i = 0; i < this.RowCount; i++)
+        {
+            for (int j = 0; j < this.ColumnCount; j++)
+            {
+                var cell = this.GetCell(i, j);
+                if (cell != null)
+                {
+                    cell.PropertyChanged += this.CellChangeHandler;
+                }
+            }
+        }
+    }
+
     public void Load(Stream stream)
     {
         this.isLoading = true;
+        this.RemoveReferences();
         this.Clear();
-
+        this.SubscribeToCells();
         this.isLoading = false;
         var xml = XDocument.Load(stream);
         foreach (var cellElement in xml.Root.Elements())
@@ -217,10 +248,11 @@ public class Spreadsheet : INotifyPropertyChanged
                 else if (tag.ToLower() == "bgcolor")
                 {
                     var color = child.Value;
-                    if (color.Length == 6) // RGB format, add alpha value for full opacity
+                    if (color.Length == 6)
                     {
                         color = "FF" + color;
                     }
+
                     this.GetCell(cellNameAttribute.Value).BGColor = Convert.ToUInt32(color, 16);
                 }
             }
@@ -267,7 +299,14 @@ public class Spreadsheet : INotifyPropertyChanged
                         }
                     }
 
-                    c.Value = c.Evaluate().ToString();
+                    try
+                    {
+                        c.Value = c.Evaluate().ToString();
+                    }
+                    catch (Exception ex)
+                    {
+
+                    }
                 }
                 else
                 {
