@@ -109,34 +109,10 @@ public abstract class Cell : INotifyPropertyChanged
 
         set
         {
-            if (value == string.Empty)
-            {
-                this.text = string.Empty;
-                this.value = string.Empty;
-                this.expressionTree = null;
-                this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
-            }
-
-            if (this.text == value)
-            {
-            }
-            else
+            if (this.text != value)
             {
                 this.text = value;
-                if (this.text.StartsWith("="))
-                {
-                    this.InitializeExpression(this.text.Substring(1));
-                    this.Value = this.Evaluate().ToString();
-
-                    // Evaluate expression.
-                }
-                else
-                {
-                    this.expressionTree = null;
-                    this.Value = value;
-                }
-
-                this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
+                this.PropertyChanged(this, new PropertyChangedEventArgs("Text"));
             }
         }
     }
@@ -175,15 +151,6 @@ public abstract class Cell : INotifyPropertyChanged
         }
     }
 
-    /// <summary>
-    /// Clears all subscribers from the PropertyChanged event, effectively resetting the event to an empty state.
-    /// This can be useful in scenarios where you want to remove all event handlers or subscribers that are currently attached
-    /// to the PropertyChanged event, such as when resetting the state of the cell or preparing it for reuse without any existing listeners.
-    /// </summary>
-    public void ClearSubscribers()
-    {
-        this.PropertyChanged = (sender, e) => { };
-    }
 
     /// <summary>
     /// Initializes the expression tree with the specified expression and returns the names of all variables used in the
@@ -216,6 +183,7 @@ public abstract class Cell : INotifyPropertyChanged
         this.expressionTree.SetVariable(varName, value);
     }
 
+    /*
     /// <summary>
     /// Handles changes to a referenced cell and updates the current cell's value accordingly.
     /// </summary>
@@ -234,4 +202,5 @@ public abstract class Cell : INotifyPropertyChanged
         this.Value = this.Evaluate().ToString();
         this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
     }
+    */
 }

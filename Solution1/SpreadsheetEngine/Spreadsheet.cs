@@ -32,6 +32,10 @@ public class Spreadsheet : INotifyPropertyChanged
 
     private bool isLoading = false;
 
+    private Dictionary<string, HashSet<string>> references = new(StringComparer.OrdinalIgnoreCase);
+
+    private Dictionary<string, HashSet<string>> dependents = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>
     /// Initializes a new instance of the <see cref="Spreadsheet"/> class.
     /// </summary>
@@ -209,9 +213,7 @@ public class Spreadsheet : INotifyPropertyChanged
     public void Load(Stream stream)
     {
         this.isLoading = true;
-        this.RemoveReferences();
         this.Clear();
-        this.SubscribeToCells();
         this.isLoading = false;
         var xml = XDocument.Load(stream);
         foreach (var cellElement in xml.Root.Elements())
@@ -246,45 +248,6 @@ public class Spreadsheet : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Removes all property change event subscriptions from the cells in the spreadsheet, effectively disconnecting any listeners that
-    /// were previously subscribed to cell property changes. This is typically used before clearing or reloading the spreadsheet to
-    /// prevent unintended side effects from event handlers being triggered during the update process.
-    /// </summary>
-    private void RemoveReferences()
-    {
-        for (int i = 0; i < this.RowCount; i++)
-        {
-            for (int j = 0; j < this.ColumnCount; j++)
-            {
-                var cell = this.GetCell(i, j);
-                if (cell != null)
-                {
-                    cell.ClearSubscribers();
-                }
-            }
-        }
-    }
-
-    /// <summary>
-    /// Resubscribes the CellChangeHandler to the PropertyChanged event of each cell in the spreadsheet.
-    /// This is necessary after clearing or reloading the spreadsheet.
-    /// </summary>
-    private void SubscribeToCells()
-    {
-        for (int i = 0; i < this.RowCount; i++)
-        {
-            for (int j = 0; j < this.ColumnCount; j++)
-            {
-                var cell = this.GetCell(i, j);
-                if (cell != null)
-                {
-                    cell.PropertyChanged += this.CellChangeHandler;
-                }
-            }
-        }
-    }
-
-    /// <summary>
     /// Handles changes to a cell's properties and updates cell expressions and dependencies as needed.
     /// </summary>
     /// <remarks>This handler updates cell values and manages dependencies when a cell's text is modified,
@@ -304,42 +267,127 @@ public class Spreadsheet : INotifyPropertyChanged
             if (e.PropertyName == "BGColor")
             {
             }
-            else
+            else if (e.PropertyName == "Text")
             {
-                var c = (Cell)sender;
-                if (c.Text.Length > 1 && c.Text[0] == '=')
-                {
-                    List<string> referencedVars = c.InitializeExpression(c.Text.Substring(1));
-                    foreach (string s in referencedVars)
-                    {
-                        if (s.Length >= 2 && s[0] >= 'A' && s[0] <= 'Z')
-                        {
-                            Cell referencedCell = this.GetCell(s);
-                            if (referencedCell != null)
-                            {
-                                c.AddVariable(s, referencedCell.Evaluate());
-                                referencedCell.PropertyChanged += c.UpdateReference;
-                            }
-                        }
-                    }
-
-                    try
-                    {
-                        c.Value = c.Evaluate().ToString();
-                    }
-                    catch (Exception ex)
-                    {
-                    }
-                }
-                else
-                {
-                    c.InitializeExpression(c.Text);
-                    c.Value = c.Evaluate().ToString();
-                }
+                Cell cell = (Cell)sender;
+                this.CellChangeHelper(cell);
             }
         }
 
         this.PropertyChanged?.Invoke(sender, e);
+    }
+
+    
+    private void RemoveDependencies(string cellName)
+    {
+        if (this.references.TryGetValue(cellName, out var referencedCells))
+        {
+            foreach (string referencedCell in referencedCells)
+            {
+                if (this.GetCell(referencedCell) is Cell cell)
+                {
+                    cell.PropertyChanged -= this.GetCell(cellName).UpdateReference;
+                }
+            }
+
+            this.references.Remove(cellName);
+        }
+    }
+
+    
+    private void AddDependencies(string cellName, IEnumerable<string> referencedCells)
+    {
+        if (!this.references.ContainsKey(cellName))
+        {
+            this.references[cellName] = new HashSet<string>();
+        }
+        foreach (string referencedCell in referencedCells)
+        {
+            if (this.GetCell(referencedCell) is Cell cell)
+            {
+                this.references[cellName].Add(referencedCell);
+                if (!this.dependents.ContainsKey(referencedCell))
+                {
+                    cell.PropertyChanged += this.GetCell(cellName).UpdateReference;
+                }
+            }
+        }
+    }
+
+    private void RecalculateDependents(string cellName)
+    {
+        if (this.dependents.TryGetValue(cellName, out var dependentCells))
+        {
+            foreach (string dependentCell in dependentCells)
+            {
+                if (this.GetCell(dependentCell) is Cell cell)
+                {
+                    cell.UpdateReference(this.GetCell(cellName), new PropertyChangedEventArgs("Value"));
+                    this.RecalculateDependents(dependentCell);
+                }
+            }
+        }
+    }
+
+
+    private void CellChangeHelper(Cell cell)
+    {
+        string text = cell.Text ?? string.Empty;
+
+        RemoveDependencies(cell.Name);
+
+        if (text == string.Empty)
+        {
+            cell.Value = string.Empty;
+            RecalculateDependents(cell.Name);
+            return;
+        }
+
+        if (!text.StartsWith("="))
+        {
+            cell.Value = text;
+            RecalculateDependents(cell.Name);
+            return;
+        }
+
+        string expression = text.Substring(1);
+        List<string> refs = cell.InitializeExpression(expression);
+        foreach (string reference in refs)
+        {
+            if (!IsValidName(reference))
+            {
+                cell.Value = "!(bad reference)";
+                return;
+            }
+        }
+
+        //CHECK CIRCULAR REFERENCE
+
+        AddDependencies(cell.Name, refs);
+
+        foreach (string reference in refs)
+        {
+            Cell? refCell = this.GetCell(reference);
+            double num = 0;
+            if (refCell != null)
+            {
+                if (!double.TryParse(refCell.Value, out num))
+                {
+                    cell.Value = "!(bad reference)";
+                    return;
+                }
+
+            }
+        }
+    }
+
+    private bool IsValidName(string name)
+    {
+        return name != null && name.Length > 1
+            && char.IsUpper(name[0])
+            && int.TryParse(name.Substring(1), out int rowIndex)
+            && rowIndex > 0
+            && rowIndex <= this.RowCount;
     }
 
     /// <summary>
