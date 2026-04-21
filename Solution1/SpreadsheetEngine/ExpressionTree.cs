@@ -105,6 +105,12 @@ public class ExpressionTree
         return varNameList;
     }
 
+    public void Clear()
+    {
+        if (this.Variables != null)
+            this.Variables.Clear();
+    }
+
     /// <summary>
     /// Returns if operator is right associative.
     /// </summary>

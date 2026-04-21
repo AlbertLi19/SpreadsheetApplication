@@ -226,5 +226,13 @@ public abstract class Cell : INotifyPropertyChanged
     {
         return expressionTree == null || expressionTree.Evaluate() == null;
     }
+
+    public void ClearVariables()
+    {
+        if (this.expressionTree != null)
+        {
+            this.expressionTree.Clear();
+        }
+    }
     
 }

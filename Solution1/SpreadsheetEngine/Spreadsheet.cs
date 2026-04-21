@@ -446,16 +446,21 @@ public class Spreadsheet : INotifyPropertyChanged
 
         string expression = text.Substring(1);
         List<string> refs = cell.InitializeExpression(expression);
+        cell.ClearVariables();
+
+        AddDependencies(cell.Name, refs);
         foreach (string reference in refs)
         {
             if (!IsValidName(reference))
             {
+                RecalculateDependents(cell.Name);
                 cell.Value = "!(bad reference)";
                 return;
             }
         }
         if (refs.Contains(cell.Name))
         {
+            RecalculateDependents(cell.Name);
             cell.Value = "!(self reference)";
             return;
         }
@@ -464,12 +469,11 @@ public class Spreadsheet : INotifyPropertyChanged
         {
             if (HasCircularReference(cell.Name, reference))
             {
+                RecalculateDependents(cell.Name);
                 cell.Value = "!(circular reference)";
                 return;
             }
         }
-
-        AddDependencies(cell.Name, refs);
 
         foreach (string reference in refs)
         {
