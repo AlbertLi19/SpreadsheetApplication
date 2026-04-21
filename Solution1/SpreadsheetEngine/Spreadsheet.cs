@@ -311,7 +311,28 @@ public class Spreadsheet : INotifyPropertyChanged
         //this.PropertyChanged?.Invoke(sender, e);
     }
 
-    
+    private bool HasCircularReference(string start, string target)
+    {
+        if (!this.references.ContainsKey(target))
+        {
+            return false;
+        }
+
+        foreach (var next in this.references[target])
+        {
+            if (next == start)
+            {
+                return true;
+            }
+
+            if (HasCircularReference(start, next))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void RemoveDependencies(string cellName)
     {
         if (this.references.TryGetValue(cellName, out var referencedCells))
@@ -431,8 +452,20 @@ public class Spreadsheet : INotifyPropertyChanged
                 return;
             }
         }
+        if (refs.Contains(cell.Name))
+        {
+            cell.Value = "!(self reference)";
+            return;
+        }
 
-        //CHECK CIRCULAR REFERENCE
+        foreach (string reference in refs)
+        {
+            if (HasCircularReference(cell.Name, reference))
+            {
+                cell.Value = "!(circular reference)";
+                return;
+            }
+        }
 
         AddDependencies(cell.Name, refs);
 

@@ -211,6 +211,10 @@ public abstract class Cell : INotifyPropertyChanged
         double.TryParse(refCell.Value, out double value);
 
         this.expressionTree.SetVariable(refCell.Name, value);
+        if (this.Value == this.Evaluate()?.ToString())
+        {
+            return;
+        }
         string newVal = this.Evaluate()?.ToString() ?? "!(error)";
         if (this.Value != newVal)
         {
