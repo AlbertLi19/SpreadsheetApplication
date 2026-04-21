@@ -295,6 +295,8 @@ public class Spreadsheet : INotifyPropertyChanged
         {
             if (e.PropertyName == "BGColor")
             {
+                Cell cell = (Cell)sender;
+                this.PropertyChanged?.Invoke(cell, new PropertyChangedEventArgs("BGColor"));
             }
             else if (e.PropertyName == "Text")
             {
