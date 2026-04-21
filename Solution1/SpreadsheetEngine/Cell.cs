@@ -157,6 +157,14 @@ public abstract class Cell : INotifyPropertyChanged
         }
     }
 
+    public void Reset()
+    {
+        this.text = string.Empty;
+        this.value = string.Empty;
+        this.bgColor = 0xFFFFFFFF;
+        this.expressionTree = null;
+    }
+
 
     /// <summary>
     /// Initializes the expression tree with the specified expression and returns the names of all variables used in the
@@ -200,8 +208,14 @@ public abstract class Cell : INotifyPropertyChanged
             return;
         }
         Cell refCell = (Cell)sender;
-        this.expressionTree.SetVariable(refCell.Name, refCell.Evaluate());
-        this.Value = this.Evaluate()?.ToString() ?? "!(error)";
+        double.TryParse(refCell.Value, out double value);
+
+        this.expressionTree.SetVariable(refCell.Name, value);
+        string newVal = this.Evaluate()?.ToString() ?? "!(error)";
+        if (this.Value != newVal)
+        {
+            this.Value = newVal;
+        }
     }
 
     public bool IsEmpty()

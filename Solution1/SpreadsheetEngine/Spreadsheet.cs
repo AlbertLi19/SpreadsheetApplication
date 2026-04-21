@@ -199,8 +199,7 @@ public class Spreadsheet : INotifyPropertyChanged
                 var cell = this.GetCell(i, j);
                 if (cell != null)
                 {
-                    cell.Text = string.Empty;
-                    cell.BGColor = 0xFFFFFFFF;
+                    cell.Reset();
                 }
             }
         }
@@ -213,6 +212,22 @@ public class Spreadsheet : INotifyPropertyChanged
     public void Load(Stream stream)
     {
         this.isLoading = true;
+
+        foreach (var reference in this.references)
+        {
+            string cellName = reference.Key;
+            foreach (string referencedCell in reference.Value)
+            {
+                var cell = this.GetCell(cellName);
+                var refCell = this.GetCell(referencedCell);
+                if (cell != null && refCell != null)
+                {
+                    refCell.PropertyChanged -= cell.UpdateReference;
+                }
+            }
+        }
+        this.references.Clear();
+        this.dependents.Clear();
         this.Clear();
         var xml = XDocument.Load(stream);
         foreach (var cellElement in xml.Root.Elements())
@@ -253,6 +268,10 @@ public class Spreadsheet : INotifyPropertyChanged
                 {
                     this.CellChangeHelper(cell);
                 }
+            }
+            foreach (var cell in this.cells)
+            {
+                this.RecalculateDependents(cell.Name);
             }
         }
     }

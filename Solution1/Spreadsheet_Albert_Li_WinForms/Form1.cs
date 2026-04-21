@@ -135,6 +135,7 @@ namespace Spreadsheet_Albert_Li_WinForms
             this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Style.BackColor = System.Drawing.Color.FromArgb((int)this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).BGColor);
             this.spreadsheet.CommandManager.Execute(command);
             this.UpdateUndoRedo();
+            this.dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value = this.spreadsheet.GetCell(e.RowIndex, e.ColumnIndex).Value;
         }
 
         // Change Color of selected cells
