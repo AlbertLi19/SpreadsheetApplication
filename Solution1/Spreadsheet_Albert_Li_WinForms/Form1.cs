@@ -232,8 +232,9 @@ namespace Spreadsheet_Albert_Li_WinForms
                     this.isLoading = true;
                     this.spreadsheet.Load(stream);
                     this.isLoading = false;
-                    stream.Close();
                     this.RefreshGrid();
+                    stream.Close();
+                    // this.RefreshGrid();
                 }
                 catch (Exception ex)
                 {
@@ -242,6 +243,7 @@ namespace Spreadsheet_Albert_Li_WinForms
             }
         }
 
+        
         /// <summary>
         /// Refreshes the data grid view to reflect the current state of the spreadsheet model.
         /// This method iterates through all cells in the data grid view and updates their values and background colors.
@@ -257,5 +259,6 @@ namespace Spreadsheet_Albert_Li_WinForms
                 }
             }
         }
+        
     }
 }

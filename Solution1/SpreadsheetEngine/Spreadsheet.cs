@@ -214,7 +214,6 @@ public class Spreadsheet : INotifyPropertyChanged
     {
         this.isLoading = true;
         this.Clear();
-        this.isLoading = false;
         var xml = XDocument.Load(stream);
         foreach (var cellElement in xml.Root.Elements())
         {
@@ -244,7 +243,18 @@ public class Spreadsheet : INotifyPropertyChanged
             }
         }
 
+        this.isLoading = false;
         this.CommandManager.Clear();
+        for (int i = 0; i < this.RowCount; i++)
+        {
+            foreach (var cell in this.cells)
+            {
+                if (!string.IsNullOrEmpty(cell.Text))
+                {
+                    this.CellChangeHelper(cell);
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -272,9 +282,14 @@ public class Spreadsheet : INotifyPropertyChanged
                 Cell cell = (Cell)sender;
                 this.CellChangeHelper(cell);
             }
+            else if (e.PropertyName == "Value")
+            {
+                Cell cell = (Cell)sender;
+                this.PropertyChanged?.Invoke(cell, new PropertyChangedEventArgs(cell.Name));
+            }
         }
 
-        this.PropertyChanged?.Invoke(sender, e);
+        //this.PropertyChanged?.Invoke(sender, e);
     }
 
     
@@ -288,7 +303,17 @@ public class Spreadsheet : INotifyPropertyChanged
                 {
                     cell.PropertyChanged -= this.GetCell(cellName).UpdateReference;
                 }
+
+                if (this.dependents.TryGetValue(referencedCell, out var dependentsSet))
+                {
+                    dependentsSet.Remove(cellName);
+                    if (dependentsSet.Count == 0)
+                    {
+                        this.dependents.Remove(referencedCell);
+                    }
+                }
             }
+
 
             this.references.Remove(cellName);
         }
@@ -303,27 +328,54 @@ public class Spreadsheet : INotifyPropertyChanged
         }
         foreach (string referencedCell in referencedCells)
         {
-            if (this.GetCell(referencedCell) is Cell cell)
+            this.references[cellName].Add(referencedCell);
+
+            if (!this.dependents.ContainsKey(referencedCell))
             {
-                this.references[cellName].Add(referencedCell);
-                if (!this.dependents.ContainsKey(referencedCell))
-                {
-                    cell.PropertyChanged += this.GetCell(cellName).UpdateReference;
-                }
+                this.dependents[referencedCell] = new HashSet<string>();
             }
+
+            this.dependents[referencedCell].Add(cellName);
+            Cell refCell = this.GetCell(referencedCell);
+            Cell thisCell = this.GetCell(cellName);
+
+            if (refCell != null && thisCell != null)
+            {
+                refCell.PropertyChanged += thisCell.UpdateReference;
+            }
+
         }
     }
 
     private void RecalculateDependents(string cellName)
     {
-        if (this.dependents.TryGetValue(cellName, out var dependentCells))
+        if (!this.dependents.TryGetValue(cellName, out var firstlevel)) {
+            return;
+        }
+
+        Queue<string> toRecalculate = new Queue<string>(firstlevel);
+        HashSet<string> visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        while (toRecalculate.Count > 0)
         {
-            foreach (string dependentCell in dependentCells)
+            string current = toRecalculate.Dequeue();
+            if (!visited.Add(current))
             {
-                if (this.GetCell(dependentCell) is Cell cell)
+                continue;
+            }
+            
+            if (this.GetCell(current) is Cell cell)
+            {
+                this.RecalculateCell(cell);
+            }
+
+            if (this.dependents.TryGetValue(current, out var nextLevel))
+            {
+                foreach (string dependent in nextLevel)
                 {
-                    cell.UpdateReference(this.GetCell(cellName), new PropertyChangedEventArgs("Value"));
-                    this.RecalculateDependents(dependentCell);
+                    if (!visited.Contains(dependent))
+                    {
+                        toRecalculate.Enqueue(dependent);
+                    }
                 }
             }
         }
@@ -371,14 +423,27 @@ public class Spreadsheet : INotifyPropertyChanged
             double num = 0;
             if (refCell != null)
             {
-                if (!double.TryParse(refCell.Value, out num))
-                {
-                    cell.Value = "!(bad reference)";
-                    return;
-                }
-
+                double? value = refCell?.Evaluate();
+                num = value ?? 0;
             }
+
+            cell.AddVariable(reference, num);
         }
+        //AddDependencies(cell.Name, refs);
+        RecalculateCell(cell);
+        RecalculateDependents(cell.Name);
+
+    }
+
+    private void RecalculateCell(Cell cell)
+    {
+        if (cell.IsEmpty())
+        {
+            cell.Value = cell.Text;
+            return;
+        }
+
+        cell.Value = cell.Evaluate()?.ToString() ?? "!(error)";
     }
 
     private bool IsValidName(string name)

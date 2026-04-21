@@ -123,8 +123,14 @@ public abstract class Cell : INotifyPropertyChanged
     public string Value
     {
         get { return this.value; }
-        internal set { this.value = value; }
+        internal set
+        { 
+            this.value = value;
+            this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
+        }
     }
+
+
 
     /// <summary>
     /// Evaluates the current expression and returns its calculated value.
@@ -183,24 +189,24 @@ public abstract class Cell : INotifyPropertyChanged
         this.expressionTree.SetVariable(varName, value);
     }
 
-    /*
-    /// <summary>
-    /// Handles changes to a referenced cell and updates the current cell's value accordingly.
-    /// </summary>
-    /// <remarks>This method is typically used as an event handler for cell value changes in a
-    /// spreadsheet-like environment. It updates the internal expression tree and notifies listeners that the value has
-    /// changed.</remarks>
-    /// <param name="sender">The cell that triggered the event. Must be of type Cell.</param>
-    /// <param name="e">The event data associated with the property change.</param>
-    public void UpdateReference(object sender, EventArgs e)
+    public void UpdateReference(object sender, PropertyChangedEventArgs e)
     {
-        if (this.expressionTree != null)
+        if (e.PropertyName != "Value")
         {
-            this.expressionTree.SetVariable(((Cell)sender).Name, ((Cell)sender).Evaluate());
+            return;
         }
-
-        this.Value = this.Evaluate().ToString();
-        this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
+        if (this.expressionTree == null)
+        {
+            return;
+        }
+        Cell refCell = (Cell)sender;
+        this.expressionTree.SetVariable(refCell.Name, refCell.Evaluate());
+        this.Value = this.Evaluate()?.ToString() ?? "!(error)";
     }
-    */
+
+    public bool IsEmpty()
+    {
+        return expressionTree == null || expressionTree.Evaluate() == null;
+    }
+    
 }
