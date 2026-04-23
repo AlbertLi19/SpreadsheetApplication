@@ -122,15 +122,17 @@ public abstract class Cell : INotifyPropertyChanged
     /// </summary>
     public string Value
     {
-        get { return this.value; }
+        get
+        {
+            return this.value;
+        }
+
         internal set
-        { 
+        {
             this.value = value;
             this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
         }
     }
-
-
 
     /// <summary>
     /// Evaluates the current expression and returns its calculated value.
@@ -157,6 +159,11 @@ public abstract class Cell : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Resets all properties of the object to their default values.
+    /// </summary>
+    /// <remarks>Use this method to clear the current state and restore the object to its initial
+    /// configuration. After calling this method, all user-entered or computed values will be removed.</remarks>
     public void Reset()
     {
         this.text = string.Empty;
@@ -164,7 +171,6 @@ public abstract class Cell : INotifyPropertyChanged
         this.bgColor = 0xFFFFFFFF;
         this.expressionTree = null;
     }
-
 
     /// <summary>
     /// Initializes the expression tree with the specified expression and returns the names of all variables used in the
@@ -197,16 +203,28 @@ public abstract class Cell : INotifyPropertyChanged
         this.expressionTree.SetVariable(varName, value);
     }
 
+    /// <summary>
+    /// Handles property change notifications for referenced cells and updates the current cell's value if the
+    /// referenced cell's value changes.
+    /// </summary>
+    /// <remarks>This method is typically used in spreadsheet-like scenarios where a cell's value depends on
+    /// other cells. It ensures that changes in referenced cells are reflected in the current cell's value. If the
+    /// referenced cell's value cannot be parsed as a number, the variable is set to zero.</remarks>
+    /// <param name="sender">The cell object that triggered the property change event. Expected to be of type Cell.</param>
+    /// <param name="e">The event data containing information about the property that changed. Only updates are performed when the
+    /// property name is "Value".</param>
     public void UpdateReference(object sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != "Value")
         {
             return;
         }
+
         if (this.expressionTree == null)
         {
             return;
         }
+
         Cell refCell = (Cell)sender;
         double.TryParse(refCell.Value, out double value);
 
@@ -215,6 +233,7 @@ public abstract class Cell : INotifyPropertyChanged
         {
             return;
         }
+
         string newVal = this.Evaluate()?.ToString() ?? "!(error)";
         if (this.Value != newVal)
         {
@@ -222,11 +241,20 @@ public abstract class Cell : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Determines whether the current expression tree is empty.
+    /// </summary>
+    /// <returns>true if the expression tree is null or evaluates to null; otherwise, false.</returns>
     public bool IsEmpty()
     {
-        return expressionTree == null || expressionTree.Evaluate() == null;
+        return this.expressionTree == null || this.expressionTree.Evaluate() == null;
     }
 
+    /// <summary>
+    /// Clears all variables from the expression tree, effectively resetting any variable assignments and allowing for a fresh evaluation of
+    /// the expression without any previously set variable values. This method is useful for scenarios where the expression needs to be
+    /// re-evaluated with new variable values or when resetting the state of the expression tree is necessary.
+    /// </summary>
     public void ClearVariables()
     {
         if (this.expressionTree != null)
@@ -234,5 +262,4 @@ public abstract class Cell : INotifyPropertyChanged
             this.expressionTree.Clear();
         }
     }
-    
 }

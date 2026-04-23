@@ -226,6 +226,7 @@ public class Spreadsheet : INotifyPropertyChanged
                 }
             }
         }
+
         this.references.Clear();
         this.dependents.Clear();
         this.Clear();
@@ -269,6 +270,7 @@ public class Spreadsheet : INotifyPropertyChanged
                     this.CellChangeHelper(cell);
                 }
             }
+
             foreach (var cell in this.cells)
             {
                 this.RecalculateDependents(cell.Name);
@@ -309,8 +311,6 @@ public class Spreadsheet : INotifyPropertyChanged
                 this.PropertyChanged?.Invoke(cell, new PropertyChangedEventArgs(cell.Name));
             }
         }
-
-        //this.PropertyChanged?.Invoke(sender, e);
     }
 
     private bool HasCircularReference(string start, string target)
@@ -327,11 +327,12 @@ public class Spreadsheet : INotifyPropertyChanged
                 return true;
             }
 
-            if (HasCircularReference(start, next))
+            if (this.HasCircularReference(start, next))
             {
                 return true;
             }
         }
+
         return false;
     }
 
@@ -356,18 +357,17 @@ public class Spreadsheet : INotifyPropertyChanged
                 }
             }
 
-
             this.references.Remove(cellName);
         }
     }
 
-    
     private void AddDependencies(string cellName, IEnumerable<string> referencedCells)
     {
         if (!this.references.ContainsKey(cellName))
         {
             this.references[cellName] = new HashSet<string>();
         }
+
         foreach (string referencedCell in referencedCells)
         {
             this.references[cellName].Add(referencedCell);
@@ -385,13 +385,13 @@ public class Spreadsheet : INotifyPropertyChanged
             {
                 refCell.PropertyChanged += thisCell.UpdateReference;
             }
-
         }
     }
 
     private void RecalculateDependents(string cellName)
     {
-        if (!this.dependents.TryGetValue(cellName, out var firstlevel)) {
+        if (!this.dependents.TryGetValue(cellName, out var firstlevel))
+        {
             return;
         }
 
@@ -404,7 +404,7 @@ public class Spreadsheet : INotifyPropertyChanged
             {
                 continue;
             }
-            
+
             if (this.GetCell(current) is Cell cell)
             {
                 this.RecalculateCell(cell);
@@ -423,24 +423,23 @@ public class Spreadsheet : INotifyPropertyChanged
         }
     }
 
-
     private void CellChangeHelper(Cell cell)
     {
         string text = cell.Text ?? string.Empty;
 
-        RemoveDependencies(cell.Name);
+        this.RemoveDependencies(cell.Name);
 
         if (text == string.Empty)
         {
             cell.Value = string.Empty;
-            RecalculateDependents(cell.Name);
+            this.RecalculateDependents(cell.Name);
             return;
         }
 
         if (!text.StartsWith("="))
         {
             cell.Value = text;
-            RecalculateDependents(cell.Name);
+            this.RecalculateDependents(cell.Name);
             return;
         }
 
@@ -448,28 +447,29 @@ public class Spreadsheet : INotifyPropertyChanged
         List<string> refs = cell.InitializeExpression(expression);
         cell.ClearVariables();
 
-        AddDependencies(cell.Name, refs);
+        this.AddDependencies(cell.Name, refs);
         foreach (string reference in refs)
         {
-            if (!IsValidName(reference))
+            if (!this.IsValidName(reference))
             {
-                RecalculateDependents(cell.Name);
+                this.RecalculateDependents(cell.Name);
                 cell.Value = "!(bad reference)";
                 return;
             }
         }
+
         if (refs.Contains(cell.Name))
         {
-            RecalculateDependents(cell.Name);
+            this.RecalculateDependents(cell.Name);
             cell.Value = "!(self reference)";
             return;
         }
 
         foreach (string reference in refs)
         {
-            if (HasCircularReference(cell.Name, reference))
+            if (this.HasCircularReference(cell.Name, reference))
             {
-                RecalculateDependents(cell.Name);
+                this.RecalculateDependents(cell.Name);
                 cell.Value = "!(circular reference)";
                 return;
             }
@@ -487,10 +487,9 @@ public class Spreadsheet : INotifyPropertyChanged
 
             cell.AddVariable(reference, num);
         }
-        //AddDependencies(cell.Name, refs);
-        RecalculateCell(cell);
-        RecalculateDependents(cell.Name);
 
+        this.RecalculateCell(cell);
+        this.RecalculateDependents(cell.Name);
     }
 
     private void RecalculateCell(Cell cell)
