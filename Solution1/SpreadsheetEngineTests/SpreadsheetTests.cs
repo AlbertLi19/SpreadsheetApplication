@@ -105,4 +105,29 @@ public class SpreadsheetTests
         spreadsheet.Load(new MemoryStream(File.ReadAllBytes("C://Users/Alber/Documents/add.xml")));
         Assert.That(spreadsheet.GetCell(0, 0).Value == "18");
     }
+
+    [Test]
+    public void ExceptionalSpreadsheetSelfReference()
+    {
+        Spreadsheet spreadsheet = new Spreadsheet(10, 10);
+        spreadsheet.ChangeCellText(0, 0, "=A1");
+        Assert.That(spreadsheet.GetCell(0, 0).Value == "!(self reference)");
+    }
+
+    [Test]
+    public void ExceptionalSpreadsheetCircularReference()
+    {
+        Spreadsheet spreadsheet = new Spreadsheet(10, 10);
+        spreadsheet.ChangeCellText(0, 0, "=A2");
+        spreadsheet.ChangeCellText(0, 1, "=A1");
+        Assert.That(spreadsheet.GetCell(0, 0).Value == "!(circular reference)");
+    }
+
+    [Test]
+    public void ExceptionalSpreadsheetInvalidName()
+    {
+        Spreadsheet spreadsheet = new Spreadsheet(10, 10);
+        spreadsheet.ChangeCellText(0, 0, "=A2asdf");
+        Assert.That(spreadsheet.GetCell(0, 0).Value == "!(circular reference)");
+    }
 }

@@ -460,6 +460,7 @@ public class Spreadsheet : INotifyPropertyChanged
 
         string expression = text.Substring(1);
         List<string> refs = cell.InitializeExpression(expression);
+        refs = refs.Select(r => r.ToUpper()).ToList();
         cell.ClearVariables();
 
         this.AddDependencies(cell.Name, refs);
@@ -521,7 +522,7 @@ public class Spreadsheet : INotifyPropertyChanged
     private bool IsValidName(string name)
     {
         return name != null && name.Length > 1
-            && char.IsUpper(name[0])
+            && char.IsLetter(name[0])
             && int.TryParse(name.Substring(1), out int rowIndex)
             && rowIndex > 0
             && rowIndex <= this.RowCount;
