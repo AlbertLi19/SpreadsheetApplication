@@ -313,8 +313,23 @@ public class Spreadsheet : INotifyPropertyChanged
         }
     }
 
-    private bool HasCircularReference(string start, string target)
+    /// <summary>
+    /// Checks for circular references in cell dependencies by performing a depth-first search through the dependency graph.
+    /// Checks if the target cell is reachable from the starting cell, which would indicate a circular reference. The method
+    /// uses a set of visited cells to avoid infinite loops during the traversal.
+    /// </summary>
+    /// <param name="start">The starting cell name for the circular reference check.</param>
+    /// <param name="target">The target cell name to check for a circular reference.</param>
+    /// <param name="visited">A set of visited cell names to track the traversal and prevent infinite loops.</param>
+    /// <returns>True if a circular reference is detected; otherwise, false.</returns>
+    private bool HasCircularReference(string start, string target, HashSet<string> visited = null)
     {
+        visited ??= new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (!visited.Add(target))
+        {
+            return false;
+        }
+
         if (!this.references.ContainsKey(target))
         {
             return false;
@@ -327,7 +342,7 @@ public class Spreadsheet : INotifyPropertyChanged
                 return true;
             }
 
-            if (this.HasCircularReference(start, next))
+            if (this.HasCircularReference(start, next, visited))
             {
                 return true;
             }
