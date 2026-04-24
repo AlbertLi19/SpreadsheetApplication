@@ -109,34 +109,10 @@ public abstract class Cell : INotifyPropertyChanged
 
         set
         {
-            if (value == string.Empty)
-            {
-                this.text = string.Empty;
-                this.value = string.Empty;
-                this.expressionTree = null;
-                this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
-            }
-
-            if (this.text == value)
-            {
-            }
-            else
+            if (this.text != value)
             {
                 this.text = value;
-                if (this.text.StartsWith("="))
-                {
-                    this.InitializeExpression(this.text.Substring(1));
-                    this.Value = this.Evaluate().ToString();
-
-                    // Evaluate expression.
-                }
-                else
-                {
-                    this.expressionTree = null;
-                    this.Value = value;
-                }
-
-                this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
+                this.PropertyChanged(this, new PropertyChangedEventArgs("Text"));
             }
         }
     }
@@ -146,8 +122,16 @@ public abstract class Cell : INotifyPropertyChanged
     /// </summary>
     public string Value
     {
-        get { return this.value; }
-        internal set { this.value = value; }
+        get
+        {
+            return this.value;
+        }
+
+        internal set
+        {
+            this.value = value;
+            this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
+        }
     }
 
     /// <summary>
@@ -176,13 +160,16 @@ public abstract class Cell : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Clears all subscribers from the PropertyChanged event, effectively resetting the event to an empty state.
-    /// This can be useful in scenarios where you want to remove all event handlers or subscribers that are currently attached
-    /// to the PropertyChanged event, such as when resetting the state of the cell or preparing it for reuse without any existing listeners.
+    /// Resets all properties of the object to their default values.
     /// </summary>
-    public void ClearSubscribers()
+    /// <remarks>Use this method to clear the current state and restore the object to its initial
+    /// configuration. After calling this method, all user-entered or computed values will be removed.</remarks>
+    public void Reset()
     {
-        this.PropertyChanged = (sender, e) => { };
+        this.text = string.Empty;
+        this.value = string.Empty;
+        this.bgColor = 0xFFFFFFFF;
+        this.expressionTree = null;
     }
 
     /// <summary>
@@ -217,21 +204,62 @@ public abstract class Cell : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Handles changes to a referenced cell and updates the current cell's value accordingly.
+    /// Handles property change notifications for referenced cells and updates the current cell's value if the
+    /// referenced cell's value changes.
     /// </summary>
-    /// <remarks>This method is typically used as an event handler for cell value changes in a
-    /// spreadsheet-like environment. It updates the internal expression tree and notifies listeners that the value has
-    /// changed.</remarks>
-    /// <param name="sender">The cell that triggered the event. Must be of type Cell.</param>
-    /// <param name="e">The event data associated with the property change.</param>
-    public void UpdateReference(object sender, EventArgs e)
+    /// <remarks>This method is typically used in spreadsheet-like scenarios where a cell's value depends on
+    /// other cells. It ensures that changes in referenced cells are reflected in the current cell's value. If the
+    /// referenced cell's value cannot be parsed as a number, the variable is set to zero.</remarks>
+    /// <param name="sender">The cell object that triggered the property change event. Expected to be of type Cell.</param>
+    /// <param name="e">The event data containing information about the property that changed. Only updates are performed when the
+    /// property name is "Value".</param>
+    public void UpdateReference(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != "Value")
+        {
+            return;
+        }
+
+        if (this.expressionTree == null)
+        {
+            return;
+        }
+
+        Cell refCell = (Cell)sender;
+        double.TryParse(refCell.Value, out double value);
+
+        this.expressionTree.SetVariable(refCell.Name, value);
+        if (this.Value == this.Evaluate()?.ToString())
+        {
+            return;
+        }
+
+        string newVal = this.Evaluate()?.ToString() ?? "!(error)";
+        if (this.Value != newVal)
+        {
+            this.Value = newVal;
+        }
+    }
+
+    /// <summary>
+    /// Determines whether the current expression tree is empty.
+    /// </summary>
+    /// <returns>true if the expression tree is null or evaluates to null; otherwise, false.</returns>
+    public bool IsEmpty()
+    {
+        return this.expressionTree == null;
+    }
+
+    /// <summary>
+    /// Clears all variables from the expression tree, effectively resetting any variable assignments and allowing for a fresh evaluation of
+    /// the expression without any previously set variable values. This method is useful for scenarios where the expression needs to be
+    /// re-evaluated with new variable values or when resetting the state of the expression tree is necessary.
+    /// </summary>
+    public void ClearVariables()
     {
         if (this.expressionTree != null)
         {
-            this.expressionTree.SetVariable(((Cell)sender).Name, ((Cell)sender).Evaluate());
+            this.expressionTree.Clear();
         }
-
-        this.Value = this.Evaluate().ToString();
-        this.PropertyChanged(this, new PropertyChangedEventArgs("Value"));
     }
 }
