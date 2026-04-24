@@ -247,7 +247,7 @@ public abstract class Cell : INotifyPropertyChanged
     /// <returns>true if the expression tree is null or evaluates to null; otherwise, false.</returns>
     public bool IsEmpty()
     {
-        return this.expressionTree == null || this.expressionTree.Evaluate() == null;
+        return this.expressionTree == null;
     }
 
     /// <summary>

@@ -5,6 +5,7 @@
 namespace SpreadsheetEngine;
 
 using System.ComponentModel;
+using System.Linq.Expressions;
 using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
@@ -30,10 +31,24 @@ public class Spreadsheet : INotifyPropertyChanged
     /// </summary>
     private Cell[,] cells;
 
+    /// <summary>
+    /// Is loading flag, used to prevent events from being triggered during loading process.
+    /// </summary>
     private bool isLoading = false;
 
+    /// <summary>
+    /// Represents the dependencies between cells in the spreadsheet, where the key is a cell name and the value is a set
+    /// of cell names that the key cell references in its expression. This structure allows for efficient tracking of which cells
+    /// depend on which other cells, enabling proper updates and recalculations when cell values change. The dictionary uses
+    /// case-insensitive string comparison to ensure that cell references are treated as case-insensitive.
+    /// </summary>
     private Dictionary<string, HashSet<string>> references = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Represents a mapping from a key to a set of dependent values, using case-insensitive string comparison for keys.
+    /// </summary>
+    /// <remarks>This dictionary can be used to track dependencies where each key may have multiple associated
+    /// dependents. Key lookups are performed in a case-insensitive manner using ordinal rules.</remarks>
     private Dictionary<string, HashSet<string>> dependents = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
@@ -117,9 +132,16 @@ public class Spreadsheet : INotifyPropertyChanged
             return null;
         }
 
-        int columnIndex = cellName[0] - 'A';
-        int rowIndex = int.Parse(cellName.Substring(1)) - 1;
-        return this.GetCell(rowIndex, columnIndex);
+        try
+        {
+            int columnIndex = cellName[0] - 'A';
+            int rowIndex = int.Parse(cellName.Substring(1)) - 1;
+            return this.GetCell(rowIndex, columnIndex);
+        }
+        catch (Exception ex)
+        {
+            return null;
+        }
     }
 
     /// <summary>
@@ -337,7 +359,7 @@ public class Spreadsheet : INotifyPropertyChanged
 
         foreach (var next in this.references[target])
         {
-            if (next == start)
+            if (string.Equals(next, start, StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }
@@ -351,6 +373,14 @@ public class Spreadsheet : INotifyPropertyChanged
         return false;
     }
 
+    /// <summary>
+    /// Removes all dependency relationships for the specified cell, detaching it from any cells it references and
+    /// updating dependent tracking accordingly.
+    /// </summary>
+    /// <remarks>This method should be called when a cell is being deleted or its formula is being cleared to
+    /// ensure that dependency tracking remains accurate. After calling this method, the specified cell will no longer
+    /// be considered a dependent or reference of any other cell.</remarks>
+    /// <param name="cellName">The name of the cell whose dependencies are to be removed. Cannot be null.</param>
     private void RemoveDependencies(string cellName)
     {
         if (this.references.TryGetValue(cellName, out var referencedCells))
@@ -376,6 +406,16 @@ public class Spreadsheet : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Adds dependencies between the specified cell and the collection of referenced cells, updating both reference and
+    /// dependent relationships.
+    /// </summary>
+    /// <remarks>If a referenced cell or the specified cell does not exist, no event subscription is created
+    /// for that cell. This method updates both the references and dependents collections to maintain bidirectional
+    /// dependency tracking.</remarks>
+    /// <param name="cellName">The name of the cell for which dependencies are being added. Cannot be null or empty.</param>
+    /// <param name="referencedCells">A collection of cell names that the specified cell depends on. Each referenced cell will be tracked as a
+    /// dependency.</param>
     private void AddDependencies(string cellName, IEnumerable<string> referencedCells)
     {
         if (!this.references.ContainsKey(cellName))
@@ -403,6 +443,13 @@ public class Spreadsheet : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Recalculates all cells that are transitively dependent on the specified cell.
+    /// </summary>
+    /// <remarks>This method updates all dependent cells in dependency order, ensuring that any changes to the
+    /// specified cell are reflected in its dependents. If the cell has no dependents, the method performs no
+    /// action.</remarks>
+    /// <param name="cellName">The name of the cell whose dependents should be recalculated. The comparison is case-insensitive.</param>
     private void RecalculateDependents(string cellName)
     {
         if (!this.dependents.TryGetValue(cellName, out var firstlevel))
@@ -438,6 +485,16 @@ public class Spreadsheet : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Processes changes to the specified cell, updating its value and managing dependencies based on the cell's
+    /// content.
+    /// </summary>
+    /// <remarks>If the cell contains a formula (text starting with '='), the method validates references,
+    /// checks for self and circular references, and updates dependencies accordingly. If invalid references are
+    /// detected, the cell's value is set to an error message. This method also triggers recalculation of dependent
+    /// cells as necessary.</remarks>
+    /// <param name="cell">The cell to process. The cell's text and value are evaluated and updated, and dependencies are recalculated as
+    /// needed.</param>
     private void CellChangeHelper(Cell cell)
     {
         string text = cell.Text ?? string.Empty;
@@ -463,21 +520,20 @@ public class Spreadsheet : INotifyPropertyChanged
         refs = refs.Select(r => r.ToUpper()).ToList();
         cell.ClearVariables();
 
-        this.AddDependencies(cell.Name, refs);
         foreach (string reference in refs)
         {
             if (!this.IsValidName(reference))
             {
-                this.RecalculateDependents(cell.Name);
                 cell.Value = "!(bad reference)";
+                this.RecalculateDependents(cell.Name);
                 return;
             }
         }
 
         if (refs.Contains(cell.Name))
         {
-            this.RecalculateDependents(cell.Name);
             cell.Value = "!(self reference)";
+            this.RecalculateDependents(cell.Name);
             return;
         }
 
@@ -485,12 +541,13 @@ public class Spreadsheet : INotifyPropertyChanged
         {
             if (this.HasCircularReference(cell.Name, reference))
             {
-                this.RecalculateDependents(cell.Name);
                 cell.Value = "!(circular reference)";
+                this.RecalculateDependents(cell.Name);
                 return;
             }
         }
 
+        this.AddDependencies(cell.Name, refs);
         foreach (string reference in refs)
         {
             Cell? refCell = this.GetCell(reference);
@@ -508,6 +565,13 @@ public class Spreadsheet : INotifyPropertyChanged
         this.RecalculateDependents(cell.Name);
     }
 
+    /// <summary>
+    /// Recalculates the value of the specified cell based on its current content.
+    /// </summary>
+    /// <remarks>If the cell is empty, its value is set to its text content. Otherwise, the cell's value is
+    /// updated by evaluating its formula or expression. If evaluation fails, the value is set to a default error
+    /// indicator.</remarks>
+    /// <param name="cell">The cell to recalculate. Cannot be null.</param>
     private void RecalculateCell(Cell cell)
     {
         if (cell.IsEmpty())
@@ -519,6 +583,12 @@ public class Spreadsheet : INotifyPropertyChanged
         cell.Value = cell.Evaluate()?.ToString() ?? "!(error)";
     }
 
+    /// <summary>
+    /// Determines whether the specified name is a valid cell name according to the expected format.
+    /// </summary>
+    /// <param name="name">The cell name to validate. The name must begin with a letter followed by a positive integer within the valid row
+    /// range.</param>
+    /// <returns>true if the name is valid and within the allowed row range; otherwise, false.</returns>
     private bool IsValidName(string name)
     {
         return name != null && name.Length > 1

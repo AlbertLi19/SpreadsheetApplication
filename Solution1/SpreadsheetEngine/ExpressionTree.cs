@@ -105,6 +105,11 @@ public class ExpressionTree
         return varNameList;
     }
 
+    /// <summary>
+    /// Clears all variables from the expression tree, effectively resetting the variable state. After calling this method, all
+    /// temporary variable values stored in the tree will be removed, and any subsequent evaluation of the expression will treat
+    /// variables as undefined unless they are set again using the SetVariable method.
+    /// </summary>
     public void Clear()
     {
         if (this.Variables != null)

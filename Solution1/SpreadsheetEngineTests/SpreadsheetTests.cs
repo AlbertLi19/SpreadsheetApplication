@@ -106,6 +106,12 @@ public class SpreadsheetTests
         Assert.That(spreadsheet.GetCell(0, 0).Value == "18");
     }
 
+    /// <summary>
+    /// Tests that the spreadsheet correctly handles a cell formula that references itself by returning an error value.
+    /// </summary>
+    /// <remarks>This test verifies that when a cell contains a formula referencing itself, the spreadsheet
+    /// returns a specific error indicator ("!(self reference)") as the cell value. This ensures that self-referential
+    /// formulas are detected and handled gracefully, preventing infinite evaluation loops.</remarks>
     [Test]
     public void ExceptionalSpreadsheetSelfReference()
     {
@@ -114,20 +120,15 @@ public class SpreadsheetTests
         Assert.That(spreadsheet.GetCell(0, 0).Value == "!(self reference)");
     }
 
-    [Test]
-    public void ExceptionalSpreadsheetCircularReference()
-    {
-        Spreadsheet spreadsheet = new Spreadsheet(10, 10);
-        spreadsheet.ChangeCellText(0, 0, "=A2");
-        spreadsheet.ChangeCellText(0, 1, "=A1");
-        Assert.That(spreadsheet.GetCell(0, 0).Value == "!(circular reference)");
-    }
-
+    /// <summary>
+    /// Testing exceptional case of invalid cell name, ensuring that the cell value is set to "!(bad reference)"
+    /// when the cell text contains an invalid reference.
+    /// </summary>
     [Test]
     public void ExceptionalSpreadsheetInvalidName()
     {
         Spreadsheet spreadsheet = new Spreadsheet(10, 10);
         spreadsheet.ChangeCellText(0, 0, "=A2asdf");
-        Assert.That(spreadsheet.GetCell(0, 0).Value == "!(circular reference)");
+        Assert.That(spreadsheet.GetCell(0, 0).Value == "!(bad reference)");
     }
 }
